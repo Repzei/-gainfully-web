@@ -6,6 +6,13 @@
   <title>Privacy Policy | Gainfully App</title>
   <meta name="description" content="Read Gainfully's Privacy Policy. Learn how we collect, use and protect your personal data in our AI-powered workout tracking app." />
   <link rel="canonical" href="https://gainfully.app/privacy.html" />
+  <link rel="alternate" hreflang="x-default" href="https://gainfully.app/privacy.html" />
+  <link rel="alternate" hreflang="da" href="https://gainfully.app/privatlivspolitik.html" />
+  <link rel="alternate" hreflang="en" href="https://gainfully.app/privacy.html" />
+  <link rel="alternate" hreflang="de" href="https://gainfully.app/de/privacy.html" />
+  <link rel="alternate" hreflang="fr" href="https://gainfully.app/fr/privacy.html" />
+  <link rel="alternate" hreflang="es" href="https://gainfully.app/es/privacy.html" />
+  <link rel="alternate" hreflang="pt-BR" href="https://gainfully.app/pt-br/privacy.html" />
   <meta property="og:title" content="Privacy Policy - Gainfully" />
   <meta property="og:description" content="Learn how Gainfully collects, uses and protects your personal data." />
   <meta property="og:image" content="https://gainfully.app/icon.png" />
@@ -61,6 +68,7 @@
     .page-header { margin-bottom: 48px; }
 
     .page-header h1 {
+      line-height: 1.15;
       font-size: 40px;
       font-weight: 900;
       letter-spacing: -0.5px;
@@ -108,6 +116,10 @@
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
+    .langs { display: flex; flex-wrap: wrap; column-gap: 20px; font-size: 14px; }
+    .langs a, .langs span { min-height: 44px; display: inline-flex; align-items: center; }
+    .langs span { color: var(--text); font-weight: 600; }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 32px 40px;
@@ -119,7 +131,7 @@
     }
 
     .footer-left { color: var(--text-muted); font-size: 14px; }
-    .footer-links { display: flex; gap: 24px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; }
     .footer-links a { color: var(--text-muted); font-size: 14px; }
     .footer-links a:hover { color: var(--text-muted); }
 
@@ -132,17 +144,25 @@
 <body>
 
   <nav>
-    <a href="/" class="nav-logo">
+    <a href="/en/" class="nav-logo">
       <svg viewBox="15 15 70 70" fill="none" role="img" aria-label="Gainfully" class="logo-mark"><path d="M71.2 28.8 A30 30 0 1 0 79.2 57 L64 57" style="stroke:var(--text)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M40.5 45 L50 36 L59.5 45" style="stroke:var(--progress)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Gainfully
     </a>
-    <a href="/" class="nav-back">← Back to home</a>
+    <a href="/en/" class="nav-back">← Back to home</a>
   </nav>
 
   <div class="container">
     <div class="page-header">
       <h1>Privacy Policy</h1>
       <p class="updated">Last updated: December 2026</p>
+      <div class="langs">
+        <a href="/privatlivspolitik.html" hreflang="da" lang="da">Dansk</a>
+        <span aria-current="page">English</span>
+        <a href="/de/privacy.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="/fr/privacy.html" hreflang="fr" lang="fr">Français</a>
+        <a href="/es/privacy.html" hreflang="es" lang="es">Español</a>
+        <a href="/pt-br/privacy.html" hreflang="pt-BR" lang="pt-BR">Português (BR)</a>
+      </div>
     </div>
 
     <div class="highlight-box">
@@ -251,7 +271,7 @@
 
     <h2>9. Children's Privacy</h2>
     <p>
-      Gainfully is not intended for children under 13. If you believe a child has created an account, contact us and we will delete it immediately.
+      Gainfully is only for people aged 15 or older. If you believe someone younger has created an account, contact us and we will delete it immediately.
     </p>
 
     <h2>10. Changes to This Policy</h2>
@@ -268,8 +288,8 @@
   <footer>
     <div class="footer-left">© 2026 Gainfully. All rights reserved.</div>
     <div class="footer-links">
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="terms.html">Terms of Service</a>
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/terms.html">Terms of Service</a>
       <a href="mailto:support@gainfully.app">Contact</a>
     </div>
   </footer>

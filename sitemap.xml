@@ -494,10 +494,82 @@
 
   <!-- Legal -->
   <url>
+    <loc>https://gainfully.app/privatlivspolitik.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/privatlivspolitik.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gainfully.app/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://gainfully.app/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://gainfully.app/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://gainfully.app/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://gainfully.app/pt-br/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gainfully.app/privacy.html"/>
+  </url>
+  <url>
     <loc>https://gainfully.app/privacy.html</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/privatlivspolitik.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gainfully.app/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://gainfully.app/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://gainfully.app/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://gainfully.app/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://gainfully.app/pt-br/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gainfully.app/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://gainfully.app/de/privacy.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/privatlivspolitik.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gainfully.app/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://gainfully.app/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://gainfully.app/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://gainfully.app/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://gainfully.app/pt-br/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gainfully.app/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://gainfully.app/fr/privacy.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/privatlivspolitik.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gainfully.app/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://gainfully.app/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://gainfully.app/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://gainfully.app/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://gainfully.app/pt-br/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gainfully.app/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://gainfully.app/es/privacy.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/privatlivspolitik.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gainfully.app/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://gainfully.app/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://gainfully.app/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://gainfully.app/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://gainfully.app/pt-br/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gainfully.app/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://gainfully.app/pt-br/privacy.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/privatlivspolitik.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gainfully.app/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://gainfully.app/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://gainfully.app/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://gainfully.app/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://gainfully.app/pt-br/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gainfully.app/privacy.html"/>
   </url>
   <url>
     <loc>https://gainfully.app/terms.html</loc>
