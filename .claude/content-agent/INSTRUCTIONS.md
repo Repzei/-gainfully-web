@@ -69,7 +69,7 @@ Filnavne (slugs):
   slug; tilføj `-br` på pt-BR hvis de ellers ville kollidere (som `calculadora-1rm-br.html`).
 - hreflang: alle 6 sider peger gensidigt på hinanden + `x-default` til den engelske.
 
-Sprogets faste tekster i skabelonen (`{{BACK_TO_HOME}}`, `{{CTA_*}}`, `{{PRIVACY}}` osv.)
+Sprogets faste tekster i skabelonen (`{{BACK_TO_HOME}}`, `{{CTA_*}}`, `{{PRIVACY}}` osv.; `{{PRIVACY_HREF}}` = /privatlivspolitik.html (da), /privacy.html (en), ellers /<sprogmappe>/privacy.html)
 skal være på sidens sprog. `{{HOME_URL}}`: `/` for dansk, `/en/`, `/de/`, `/fr/`, `/es/`,
 `/pt-br/` for de andre.
 
