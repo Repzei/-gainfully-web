@@ -24,7 +24,8 @@ const t = s => esc(s).replace(/(\d) (kg|kr|reps|dage|days|Tage|jours|días|dias|
 
 // --- JS og CSS
 const JS = path('forside/', ROOT)
-for (const f of fs.readdirSync(JS)) if (/\.js$/.test(f)) fs.rmSync(JS + f)
+// Gamle udgaver bliver liggende et doegn, saa en side i browserens mellemlager stadig finder sin kode
+for (const f of fs.readdirSync(JS)) if (/\.js$/.test(f) && Date.now() - fs.statSync(JS + f).mtimeMs > 864e5) fs.rmSync(JS + f)
 const js = await build({ entryPoints: [path('forside.js')], outdir: JS, bundle: true, splitting: true, format: 'esm', minify: true, target: ['safari15.4', 'chrome111'], entryNames: '[name]-[hash]', chunkNames: '[name]-[hash]', metafile: true, legalComments: 'none' })
 const outs = Object.entries(js.metafile.outputs).map(([file, o]) => ({ file: '/forside/' + file.split('/').pop(), entry: o.entryPoint ?? '' }))
 const entry = outs.find(o => o.entry.endsWith('forside.js')).file, three = outs.filter(o => !o.entry.endsWith('forside.js')).map(o => o.file)

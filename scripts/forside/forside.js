@@ -27,8 +27,13 @@ let filmOn = false
 const pickFilm = () => {
   if (!filmOn) return
   $('.film img').src = `${FILM}laeg-${tier()}-slut.jpg`
-  film.poster = `${FILM}laeg-${tier()}-start.jpg`; film.src = `${FILM}laeg-${tier()}.mp4`
+  film.poster = `${FILM}laeg-${size()}-start.jpg`; film.src = `${FILM}laeg-${size()}.mp4`
 }
+// Telefoner faar filmen i 1080, saa den glider; naar den er faerdig, tager det skarpe stillbillede over
+const rewind = () => { $('.film').classList.remove('done'); if (film.currentTime) film.currentTime = 0 }
+film.addEventListener('ended', () => $('.film').classList.add('done'))
+// Saa snart filmen er hentet, spilles et oejeblik, saa afspilleren er varm, naar skiftet kommer
+film.addEventListener('loadeddata', () => { film.play().then(() => { film.pause(); film.currentTime = 0 }).catch(() => {}) }, { once: true })
 const loadFilm = () => { if (!filmOn) { filmOn = true; pickFilm() } }
 const lazy = [...document.querySelectorAll('video[data-src]')]
 const pickLazy = v => { v.poster = `${FILM}${v.dataset.src}-${tier()}.jpg`; if (!still) v.src = `${FILM}${v.dataset.src}-${tier()}.mp4` }
@@ -188,6 +193,14 @@ async function start() {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.16 * 256 / 132, 8.7 * 420 / 296), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, toneMapped: false }))
   shadow.position.set(0.15, -0.55, -1.3)
   phone.add(shadow)
+  // Bunden af laerredet toner ud. Goeres i 3D-billedet selv, for en CSS-maske over hele skaermen er dyr paa telefoner
+  const fade = new THREE.Scene(), fadeMat = new THREE.ShaderMaterial({
+    uniforms: { h: { value: 1 } }, transparent: true, depthTest: false, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcAlphaFactor,
+    vertexShader: 'uniform float h; varying float y; void main() { y = uv.y * 150.; gl_Position = vec4(position.x * 2., -1. + uv.y * 300. / h, 0., 1.); }',
+    fragmentShader: 'varying float y; void main() { gl_FragColor = vec4(0., 0., 0., clamp((y - 50.) / 100., 0., 1.)); }',
+  })
+  fade.add(Object.assign(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), fadeMat), { frustumCulled: false }))
 
   // --- Skaermens indhold: poster foerst, video naar den har et billede
   const video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' })
@@ -236,6 +249,7 @@ async function start() {
     renderer.setPixelRatio(Math.min(wideMq.matches ? Math.max(devicePixelRatio, 2) : devicePixelRatio, 4, Math.sqrt(5.2e6 / (vw * vh))))
     renderer.setSize(vw, vh, false)
     camera.aspect = vw / vh
+    fadeMat.uniforms.h.value = vh
     camera.position.z = vh / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2))
     camera.updateProjectionMatrix()
     const wide = vw >= 900
@@ -255,7 +269,8 @@ async function start() {
     dirty = true
   }
 
-  const s = { phase: 0, exit: 0 }
+  const s = { phase: 0 }
+  let drawn = -1
   const lerp = (a, b, t) => a + (b - a) * t
   const focus = new THREE.Vector3()
   function place() {
@@ -265,7 +280,7 @@ async function start() {
     phone.scale.setScalar(k)
     phone.rotation.set(lerp(a.rx, b.rx, t), lerp(a.ry, b.ry, t), lerp(a.rz, b.rz, t))
     focus.set(lerp(a.fx, b.fx, t), lerp(a.fy, b.fy, t), 0.24).multiplyScalar(k).applyEuler(phone.rotation)
-    phone.position.set(lerp(a.x, b.x, t) - focus.x, lerp(a.y, b.y, t) - focus.y + s.exit * (vh * 0.5 + PH * poses[2].k * 1.15), -focus.z)
+    phone.position.set(lerp(a.x, b.x, t) - focus.x, lerp(a.y, b.y, t) - focus.y, -focus.z)
   }
 
   // CHECK: hvor flueben nr. 2 sidder paa skaermoptagelsen
@@ -276,7 +291,7 @@ async function start() {
   const DISC = { mobil: {x: 0.5889, y: 0.5344, w: 0.7844}, pc: {x: 0.6987, y: 0.3806, w: 0.3762} }
   function flyFrom() {
     const keep = { ...s }
-    s.phase = 2; s.exit = 0; place(); scene.updateMatrixWorld(true); camera.updateMatrixWorld(true)
+    s.phase = 2; place(); scene.updateMatrixWorld(true); camera.updateMatrixWorld(true)
     const at = (u, v) => { const p = screen.localToWorld(new THREE.Vector3(lerp(bb.min.x, bb.max.x, u), lerp(bb.max.y, bb.min.y, v), bb.max.z)).project(camera); return [(p.x + 1) / 2 * vw, (1 - p.y) / 2 * vh] }
     const [x, y] = at(CHECK.x, CHECK.y), [x1] = at(CHECK.x - CHECK.w / 2, CHECK.y), [x2] = at(CHECK.x + CHECK.w / 2, CHECK.y)
     Object.assign(s, keep); place()
@@ -298,7 +313,8 @@ async function start() {
       const p = tl.progress()
       setGoal(p < 0.24 ? 0 : 1)
       drive(p)
-      dirty = true
+      // Tegn kun, naar telefonen faktisk har flyttet sig: scroll alene aendrer ikke billedet
+      if (s.phase !== drawn) dirty = true
     },
   })
   // Telefonen staar stille, mens der trykkes paa skaermen, og bevaeger sig mellem scenerne
@@ -318,14 +334,16 @@ async function start() {
     const at = go?.progress() ?? 0
     go?.kill()
     const a = flyFrom(), b = flyTo(), move = { duration: 0.75, ease: 'power3.inOut' }
-    go = gsap.timeline({ paused: true, onUpdate: () => { dirty = true } })
+    go = gsap.timeline({ paused: true })
       .set(fly, { visibility: 'visible', opacity: 1 }, 0.001)
       .fromTo(fly, { ...a }, { ...a, scale: a.scale * 0.88, duration: 0.1, ease: 'power2.out' }, 0.001)
       .to(fly, { ...b, ...move }, 0.12)
       .fromTo('#fly rect', { attr: { rx: 18 } }, { attr: { rx: 36 }, duration: 0.45, ease: 'power2.inOut' }, 0.2)
       .fromTo('#fly path', { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.32)
       .fromTo('#c1', { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.05)
-      .fromTo(s, { exit: 0 }, { exit: 1, duration: 0.6, ease: 'power2.in' }, 0.08)
+      // Laerredet flyttes som eet faerdigt billede. Blev 3D tegnet om undervejs, hakkede skiftet paa telefoner
+      .fromTo(canvas, { yPercent: 0 }, { yPercent: -106, duration: 0.5, ease: 'power2.in' }, 0.08)
+      .set(canvas, { visibility: 'hidden' }, 0.6)
       .fromTo('.night', { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power1.inOut' }, 0.15)
       .fromTo('.film', { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' }, 0.5)
       .to(fly, { opacity: 0, duration: 0.2 }, 0.72)
@@ -343,7 +361,7 @@ async function start() {
   function drive(p) {
     if (!go) return
     const ticked = video.currentTime >= cues[1] - 0.12
-    if ((p > 0.62 && ticked) || p > 0.94) { if (go.reversed() || go.progress() === 0) { if (go.progress() === 0) film.currentTime = 0; go.timeScale(1).play() } }
+    if ((p > 0.62 && ticked) || p > 0.94) { if (go.reversed() || go.progress() === 0) { if (go.progress() === 0) rewind(); video.pause(); go.timeScale(1).play() } }
     else if (p < 0.5 && go.progress() > 0 && !go.reversed()) go.timeScale(2.2).reverse()
   }
   setInterval(() => { if (visible) drive(tl.progress()) }, 120)
@@ -378,9 +396,10 @@ async function start() {
     }
     if (!dirty) { wasDrawing = false; return }
     if (wasDrawing && now - last < 250) { times.push(now - last); if (times.length > 1200) times.shift(); if (++frames % 60 === 0) report() }
-    last = now; wasDrawing = true; dirty = false
+    last = now; wasDrawing = true; dirty = false; drawn = s.phase
     place()
     renderer.render(scene, camera)
+    renderer.autoClear = false; renderer.render(fade, camera); renderer.autoClear = true
     if (!ready) { ready = true; canvas.classList.add('on'); root.classList.add('live'); video.src = videoSrc(shown); video.load(); if (net?.downlink < 3) setTimeout(loadFilm, 2500); else loadFilm() }
   })
 }

@@ -114,7 +114,8 @@ summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .flat .night,.flat #fly,.flat #next{display:none}
 #next{position:fixed;z-index:5;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));translate:-50% 0;display:grid;place-items:center;width:56px;height:48px;padding:0;border:0;background:none;color:#fff;mix-blend-mode:difference;opacity:.55;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .3s ease-out,visibility 0s}
-canvas{mask-image:linear-gradient(#000 calc(100% - 150px),transparent calc(100% - 50px))}
+canvas{will-change:transform}
+.film video{transition:opacity .3s linear}.film.done video{opacity:0}
 #next svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #next.busy{opacity:.2}
 #next.ready svg{animation:nudge .9s cubic-bezier(.3,0,.2,1) 2}
