@@ -210,7 +210,7 @@ else start().catch(e => { console.error(e); flat('3D kunne ikke indlæses') })
 
 async function start() {
   const THREE = await import('./tre.js')
-  const gltf = await new THREE.GLTFLoader().loadAsync('/forside/phone.glb')
+  const gltf = await new THREE.GLTFLoader().parseAsync(await window.GLB, '')
   const canvas = $('.stick>canvas'), stick = $('.stick')
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -279,7 +279,8 @@ async function start() {
   const PW = 4.16, PH = 8.70
   let vw = 0, vh = 0, poses = []
   function layout() {
-    vw = stick.clientWidth; vh = stick.clientHeight
+    vw = canvas.clientWidth; vh = canvas.clientHeight
+    $('.film').style.setProperty('--film-y', filmBox().y + 'px')
     // Fuld skaermoploesning, men hoejst ca. 4 mio. pixels, saa store skaerme ikke bliver tunge
     renderer.setPixelRatio(Math.min(wideMq.matches ? Math.max(devicePixelRatio, 2) : devicePixelRatio, 4, Math.sqrt(5.2e6 / (vw * vh))))
     renderer.setSize(vw, vh, false)
@@ -332,10 +333,14 @@ async function start() {
     Object.assign(s, keep); place()
     return { x: x - 36, y: y - 36, scale: (x2 - x1) / 72 }
   }
+  // Filmen er midt i det synlige felt, men rykkes ned, hvis den ellers ikke naar bunden af scenen bag telefonens bjaelker
+  function filmBox() {
+    const full = stick.clientHeight, ar = size() === 'pc' ? 16 / 9 : 0.5, w = Math.max(vw, full * ar), h = w / ar
+    return { w, h, x: (vw - w) / 2, y: Math.max((vh - h) / 2, full - h) }
+  }
   function flyTo() {
-    const d = DISC[size()], ar = size() === 'pc' ? 16 / 9 : 0.5
-    const w = Math.max(vw, vh * ar), h = w / ar
-    return { x: (vw - w) / 2 + d.x * w - 36, y: (vh - h) / 2 + d.y * h - 36, scale: d.w * w / 72 }
+    const d = DISC[size()], f = filmBox()
+    return { x: f.x + d.x * f.w - 36, y: f.y + d.y * f.h - 36, scale: d.w * f.w / 72 }
   }
 
   ScrollTrigger.config({ ignoreMobileResize: true })

@@ -189,7 +189,7 @@ ${d.faq.map(([q, a]) => `  <details><summary>${t(q)}</summary><p>${t(a)}</p></de
   <div class="base">${links(d.legal)}<a href="mailto:support@gainfully.app">support@gainfully.app</a><span>© ${new Date().getFullYear()} Gainfully</span></div>
 </div></footer>
 <button id="next" type="button" aria-label="${esc(d.next)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8 7 8-7"/></svg></button>
-<script>window.G=${JSON.stringify(G)};for(const h of ${JSON.stringify(three)}){const l=document.createElement('link');l.rel='modulepreload';l.href=h;document.head.append(l)}{const l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='';l.href='/forside/phone.glb';document.head.append(l)}</script>
+<script>window.G=${JSON.stringify(G)};for(const h of ${JSON.stringify(three)}){const l=document.createElement('link');l.rel='modulepreload';l.href=h;document.head.append(l)}window.GLB=fetch('/forside/phone.glb').then(r=>{if(!r.ok)throw Error('phone.glb '+r.status);return r.arrayBuffer()});GLB.catch(()=>{})</script>
 <script type="module" src="${entry}"></script>
 </body>
 </html>

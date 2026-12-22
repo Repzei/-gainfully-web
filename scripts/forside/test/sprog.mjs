@@ -1,10 +1,10 @@
 // Alle sprog paa lille og almindelig telefon og pc: vandret overloeb, tekst udenfor skaermen, tekst under pilen, fejl.
 // Brug: UD=<mappe> node sprog.mjs [sprogmapper ...]
-import { chromium } from './pw.mjs'
+import { chromium, webkit } from './pw.mjs'
 const base = process.env.BASE ?? 'http://127.0.0.1:8811/', out = process.env.UD
 const langs = process.argv.length > 2 ? process.argv.slice(2) : ['', 'en/', 'de/', 'fr/', 'es/', 'pt-br/']
 const sizes = [[360, 640, 'dark'], [390, 844, 'light'], [1440, 810, 'dark'], [1024, 700, 'light']]
-const b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] })
+const b = process.env.MOTOR === 'webkit' ? await webkit.launch() : await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] })
 const jobs = langs.flatMap(l => sizes.map(s => [l, ...s]))
 async function run([l, w, h, th]) {
   const mob = w < 900, c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: mob, hasTouch: mob, colorScheme: th, locale: 'da-DK' }), p = await c.newPage(), fejl = []

@@ -18,9 +18,10 @@ nav{position:absolute;inset:0 0 auto;z-index:4;height:56px;max-width:1240px;marg
 .lang div a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;color:var(--mu)}
 .lang div a[aria-current]{color:var(--ink)}
 @media(hover:hover){.lang div a:hover,.lang summary:hover{color:var(--ink)}}
-.hero{position:relative;height:235svh}
-.stick{position:sticky;top:0;height:100svh;overflow:hidden}
-.stick>canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s ease-out}
+/* Scenen gaar helt ned bag telefonens bjaelker (lvh), saa der aldrig er en stribe under filmen. Indholdet holder sig til det, der altid kan ses (svh) */
+.hero{position:relative;height:calc(135svh + 100lvh)}
+.stick{position:sticky;top:0;height:100lvh;overflow:hidden}
+.stick>canvas{position:absolute;inset:0 0 auto;width:100%;height:100svh;opacity:0;transition:opacity .7s ease-out}
 .stick>canvas.on{opacity:1}
 .intro{position:relative;z-index:2;display:grid;justify-items:center;text-align:center;padding:clamp(76px,12svh,124px) 20px 0}
 h1{font-size:clamp(42px,6.6vw,84px);line-height:1.02;max-width:12ch}
@@ -45,10 +46,10 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .stage{--stage:#020203;--ink:#F3F2EE;--mu:#B0B2B8;--line:#34363B;color-scheme:dark;background:var(--stage);color:var(--ink)}
 .night{position:absolute;inset:0;background:#020203;opacity:0}
 .film{position:absolute;inset:0;opacity:0}
-.film video,.film img,.film canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film video,.film img,.film canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% var(--film-y,50%)}
 #fly{position:absolute;z-index:3;left:0;top:0;width:72px;height:72px;overflow:visible;visibility:hidden;will-change:transform;pointer-events:none}
 #fly path{fill:none;stroke:#17181B;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.ask{position:absolute;inset:0;z-index:2;--ink:#F3F2EE;--mu:#B0B2B8;--line:#34363B;color-scheme:dark;color:var(--ink);visibility:hidden;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;max-width:1240px;margin:0 auto;padding:clamp(56px,10svh,110px) 24px clamp(28px,5svh,56px)}
+.ask{position:absolute;inset:0 0 auto;height:100svh;z-index:2;--ink:#F3F2EE;--mu:#B0B2B8;--line:#34363B;color-scheme:dark;color:var(--ink);visibility:hidden;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;max-width:1240px;margin:0 auto;padding:clamp(56px,10svh,110px) 24px clamp(28px,5svh,56px)}
 .big{font-size:clamp(44px,6.6vw,92px);line-height:1;max-width:10ch}
 .ask p{color:#C9CBD0;font-size:clamp(17px,1.5vw,20px);line-height:1.5;max-width:33ch;margin-top:18px}
 .tip{display:grid;width:min(100%,380px);background:rgba(23,24,27,.92);border:1px solid #34363B;border-radius:18px;padding:16px 20px}
@@ -115,6 +116,8 @@ summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .flat .night,.flat #fly,.flat #next{display:none}
 #next{position:fixed;z-index:5;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));translate:-50% 0;display:grid;place-items:center;width:56px;height:48px;padding:0;border:0;background:none;color:var(--ink);opacity:.55;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,opacity .3s ease-out,visibility 0s}
 .stick>canvas{will-change:transform}
+/* iPhone i stroembesparelse tegner ellers sin egen afspil-knap oven paa filmen */
+video::-webkit-media-controls-start-playback-button{display:none!important}
 .film video,.film canvas{transition:opacity .3s linear}.film.done :is(video,canvas){opacity:0}
 @media(max-width:899px){.pic canvas{position:absolute;inset:0}.film.ramme video{display:none}}
 @media(min-width:900px){.film canvas,.scene .pic canvas{display:none}}
@@ -129,14 +132,14 @@ summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media(max-width:899px){.ask{padding-bottom:92px}.four,.price,.who{padding-bottom:88px!important}
 .four{padding-top:19svh!important}.four picture{height:38svh!important}.four picture img{mask-image:linear-gradient(transparent,#000 34%)}.four .log{margin-top:20px}.four .log li{padding:11px 0}
 main::after{content:"";position:fixed;z-index:4;inset:auto 0 0;height:112px;background:linear-gradient(transparent,#020203 48%);opacity:0;transition:opacity .3s ease-out;pointer-events:none}.veil main::after{opacity:1}}
-.flat .ask{position:relative;visibility:visible;min-height:100svh;max-width:none;margin-top:64px;background:#020203 url(/forside/film/laeg-mobil-slut.jpg) 50% 100%/cover;padding-inline:max(24px,calc(50vw - 596px))}
+.flat .ask{position:relative;visibility:visible;height:auto;min-height:100svh;max-width:none;margin-top:64px;background:#020203 url(/forside/film/laeg-mobil-slut.jpg) 50% 100%/cover;padding-inline:max(24px,calc(50vw - 596px))}
 @media(min-width:900px){.flat .ask{background-image:url(/forside/film/laeg-pc-slut.jpg)}}
 .flat .stick{padding-bottom:0}.flat .film{display:none}.flat .tip .was{visibility:hidden}
 
 .test strong{color:var(--ink);font-variant-numeric:tabular-nums}
 
 /* Stillbillede af telefonen, indtil 3D-udgaven er klar. Samme maal som pose 1 i forside.js; --te = hvor teksten slutter */
-.still{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity .5s ease-out .2s;--w:min(330px,76vw);mask-image:linear-gradient(#000 calc(100% - 150px),transparent calc(100% - 50px))}
+.still{position:absolute;inset:0 0 auto;height:100svh;overflow:hidden;pointer-events:none;transition:opacity .5s ease-out .2s;--w:min(330px,76vw);mask-image:linear-gradient(#000 calc(100% - 150px),transparent calc(100% - 50px))}
 .still img{position:absolute;left:50%;top:calc(var(--te,470px) + 34px - .1*var(--w));width:calc(2*var(--w));max-width:none;height:auto;translate:-50% 0}
 @media(min-width:900px){.still{--w:min(400px,46svh)}.still img{top:calc(var(--te,560px) + 76px - .1*var(--w))}}
 .live .still{opacity:0}.flat .still{display:none}
