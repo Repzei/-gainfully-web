@@ -1,8 +1,9 @@
 // Forsidens bevaegelse: 3D-telefon, scener og scroll. Bygges med esbuild (build.mjs) til /forside/
-// G saettes af siden: { screen, light: { cues, check }, dark: { cues, check }, count }
+// G saettes af siden: { screen, light: { check }, dark: { check }, count }
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { canSkive, makeSkive } from './skive.js'
+import { makeScreen } from './skaerm.js'
 const G = window.G
 const root = document.documentElement
 gsap.registerPlugin(ScrollTrigger)
@@ -28,24 +29,32 @@ let filmOn = false
 const pickFilm = () => {
   if (!filmOn) return
   $('.film img').src = `${FILM}laeg-${tier()}-slut.jpg`
-  film.poster = `${FILM}laeg-${size()}-start.jpg`
+  const start = `${FILM}laeg-${size()}-start.jpg`, src = `${FILM}laeg-${size()}.mp4?2`
+  if (!film.poster.endsWith(start)) film.poster = start
   if (size() === 'mobil' && canSkive() && !skiveFejl) loadSkive()
-  else film.src = `${FILM}laeg-${size()}.mp4?2`
+  else if (!film.src.endsWith(src)) film.src = src
 }
 // Android: skivens billeder ligger klar paa grafikkortet (skive.js). Alle andre, og hvis det fejler: filmen
 let skive = null, skiveFejl = '', wantFilm = false
-const loadSkive = async () => {
+const isDone = () => $('.film').classList.contains('done')
+const dropSkive = () => { skive?.dispose(); skive = null; $('.film').classList.remove('ramme'); $('.film canvas')?.remove() }
+async function loadSkive() {
   if (skive) return
-  const c = document.createElement('canvas')
+  const c = document.createElement('canvas'), my = skive = makeSkive(c, `${FILM}skive.bin`)
   try {
-    skive = await makeSkive(c, `${FILM}skive.bin`)
+    // Fejler udpakningen foer foerste billede, er det 'ready', der siger til
+    await Promise.race([my.first, my.ready])
+    if (skive !== my) return
     $('.film').append(c)
+    // Startbilledet nedenunder skal vaek: ellers skinner den svaevende skive igennem, naar laerredet toner ud til sidst
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (skive === my) $('.film').classList.add('ramme') }))
     // Er man allerede naaet ned til skiven, starter den nu
-    if (wantFilm) playFilm()
-    await skive.ready
+    if (wantFilm && !isDone()) playFilm()
+    await my.ready
   } catch (e) {
-    skiveFejl = e.message; skive = null; c.remove(); pickFilm()
-    if (wantFilm) film.play().catch(() => {})
+    if (skive !== my) return
+    skiveFejl = e.message; dropSkive(); pickFilm()
+    if (wantFilm && !isDone()) film.play().catch(() => {})
   }
 }
 const playFilm = () => {
@@ -60,7 +69,14 @@ film.addEventListener('ended', () => $('.film').classList.add('done'))
 film.addEventListener('loadeddata', () => { film.play().then(() => { film.pause(); film.currentTime = 0 }).catch(() => {}) }, { once: true })
 const loadFilm = () => { if (!filmOn) { filmOn = true; pickFilm() } }
 const lazy = [...document.querySelectorAll('video[data-src]')]
-const pickLazy = v => { v.poster = `${FILM}${v.dataset.src}-${tier()}.jpg`; if (!still) v.src = `${FILM}${v.dataset.src}-${tier()}.mp4` }
+const grab = new Map()
+const pickLazy = v => {
+  if (!still && size() === 'mobil' && canSkive() && !grab.has(v)) {
+    const c = document.createElement('canvas'), k = makeSkive(c, `${FILM}${v.dataset.src}.bin`)
+    grab.set(v, k); k.first.then(() => v.after(c)); k.ready.catch(() => { grab.set(v, null); c.remove(); pickLazy(v); if (v.dataset.go) v.play().catch(() => {}) })
+  }
+  v.poster = `${FILM}${v.dataset.src}-${tier()}.jpg`; if (!still && !grab.get(v)) v.src = `${FILM}${v.dataset.src}-${tier()}.mp4`
+}
 const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); e.target.dataset.on = 1; pickLazy(e.target) } }), { rootMargin: '200% 0px' })
 lazy.forEach(v => near.observe(v))
 const pickFilms = () => { pickFilm(); lazy.filter(v => v.dataset.on).forEach(pickLazy) }
@@ -70,7 +86,15 @@ wideMq.addEventListener('change', pickFilms)
 if (!still) {
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return
-    e.target.classList.add('in'); e.target.querySelector('video')?.play().catch(() => {}); io.unobserve(e.target)
+    e.target.classList.add('in'); io.unobserve(e.target)
+    const v = e.target.querySelector('video')
+    // Hopper man direkte herned, er billederne maaske ikke bestilt endnu
+    if (v && !v.dataset.on) { v.dataset.on = 1; pickLazy(v) }
+    const k = grab.get(v)
+    if (v) v.dataset.go = 1
+    // Faerdig: sidste billede bliver staaende, men pladsen paa grafikkortet gives fri
+    if (k) k.play(0).then(done => { if (done) k.dispose() })
+    else v?.play().catch(() => {})
   }), { threshold: 0.35 })
   document.querySelectorAll('.four,.who,.end').forEach(el => { el.classList.add('js'); io.observe(el.querySelector('.log') ?? el) })
   new MutationObserver(() => $('.log').classList.contains('in') && $('.four').classList.add('in')).observe($('.log'), { attributeFilter: ['class'] })
@@ -181,8 +205,6 @@ else start().catch(e => { console.error(e); flat('3D kunne ikke indlæses') })
 async function start() {
   const THREE = await import('./tre.js')
   const gltf = await new THREE.GLTFLoader().loadAsync('/forside/phone.glb')
-  // Optagelserne er klippet ens, men flueben nr. 2 sidder lidt forskelligt fra sprog til sprog
-  const cues = G[theme()].cues
   const canvas = $('.stick>canvas'), stick = $('.stick')
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -206,7 +228,6 @@ async function start() {
   phone.add(gltf.scene)
   scene.add(phone)
   const screen = gltf.scene.getObjectByName('Screen')
-  screen.material = new THREE.MeshBasicMaterial({ toneMapped: false })
   // Glasset over skaermen: sort og additivt, saa kun spejlingerne kan ses
   const glare = new THREE.Mesh(screen.geometry, new THREE.MeshStandardMaterial({ color: 0, roughness: 0.12, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 0.55 }))
   glare.position.z = 0.004
@@ -227,49 +248,20 @@ async function start() {
   })
   fade.add(Object.assign(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), fadeMat), { frustumCulled: false }))
 
-  // --- Skaermens indhold: poster foerst, video naar den har et billede
-  const video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' })
-  video.defaultPlaybackRate = 1.3
-  video.setAttribute('playsinline', ''); video.setAttribute('muted', '')
-  let visible = true
-  let shown = '', dirty = true, goal = cues[0], videoOn = false
-  const setMap = t => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = wideMq.matches; t.minFilter = wideMq.matches ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); screen.material.map?.dispose(); screen.material.map = t; screen.material.needsUpdate = true; dirty = true }
-  const videoSrc = th => `${G.screen}-${th}${hd()}.mp4`
+  // --- Skaermens indhold (skaerm.js): hjemskaermen foerst, resten naar telefonen er vist
+  const shot = makeScreen(THREE, renderer, { checkY: G[theme()].check.y, mips: () => wideMq.matches })
+  screen.material = shot.material
+  let visible = true, shown = '', dirty = true
+  const loadRest = () => shot.rest([1, 2, 3].map(n => `${G.screen}-${shown}-${n}${hd()}.webp`)).then(() => { dirty = true }).catch(e => console.info('Skaerm:', e.message))
   async function setTheme() {
     const th = theme()
     if (th === shown) return
     shown = th
     $('#fly rect').style.fill = th === 'dark' ? '#3BD996' : '#189665'
     shadow.material.opacity = th === 'dark' ? 0.75 : 0.28
-    const poster = await new THREE.TextureLoader().loadAsync(`${G.screen}-${th}${hd()}.jpg`)
-    if (shown !== th) return
-    setMap(poster)
-    videoOn = asked = false
-    // Temaskift midt i forloebet: hop til den scene, man staar i
-    video.onloadeddata = () => { if (goal !== cues[0]) { video.currentTime = goal; useVideo() } }
-    video.onerror = () => { if (hd()) { tooBig(); video.src = `${G.screen}-${th}.mp4`; video.load() } }
-    if (ready) { video.src = videoSrc(th); video.load() }
-  }
-  video.onseeked = () => { if (goal !== cues[0]) useVideo(); dirty = true }
-
-  // Hjem-skaermen er et stillbillede (skarpere), indtil videoen foerste gang skal vise noget nyt
-  // Skiftet sker foerst, naar videoen har vist et billede: ellers er skaermen sort et oejeblik
-  let asked = false
-  const useVideo = () => {
-    if (videoOn || asked || video.readyState < 2) return
-    asked = true
-    const src = video.src, show = () => { asked = false; if (videoOn || video.src !== src) return; videoOn = true; const t = new THREE.VideoTexture(video); t.needsUpdate = true; setMap(t) }
-    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(show); else setTimeout(show, 150)
-  }
-
-  // Videoen spiller frem til det sted, scroll er naaet til, og holder der. Er man scrollet hurtigt
-  // forbi en scene, springes den over, saa skaermen aldrig halter efter teksten
-  function setGoal(i) {
-    if (cues[i] === goal) return
-    goal = cues[i]
-    if (!video.duration) return
-    if (video.currentTime > goal) { video.pause(); video.currentTime = goal; return }
-    video.play().then(useVideo).catch(() => { video.currentTime = goal; useVideo() })
+    await shot.first(`${G.screen}-${th}${hd()}.jpg`)
+    dirty = true
+    if (ready) loadRest()
   }
 
   // --- Positurer. 1 enhed i scenen = 1 CSS-pixel, saa telefonen kan placeres efter layoutet
@@ -343,7 +335,7 @@ async function start() {
     scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.35, invalidateOnRefresh: true },
     onUpdate: () => {
       const p = tl.progress()
-      setGoal(p < 0.24 ? 0 : 1)
+      shot.aim(p < 0.24 ? 0 : 1)
       drive(p)
       // Tegn kun, naar telefonen faktisk har flyttet sig: scroll alene aendrer ikke billedet
       if (s.phase !== drawn) dirty = true
@@ -392,28 +384,28 @@ async function start() {
   // Starter foerst, naar begge saet er krydset af, medmindre man allerede er paa vej videre
   function drive(p) {
     if (!go) return
-    const ticked = video.currentTime >= cues[1] - 0.12
-    if ((p > 0.62 && ticked) || p > 0.94) { if (go.reversed() || go.progress() === 0) { if (go.progress() === 0) rewind(); video.pause(); go.timeScale(1).play() } }
+    const ticked = shot.done
+    if ((p > 0.62 && ticked) || p > 0.94) { if (go.reversed() || go.progress() === 0) { if (go.progress() === 0) rewind(); shot.skip(); go.timeScale(1).play() } }
     else if (p < 0.5 && go.progress() > 0 && !go.reversed()) go.timeScale(2.2).reverse()
   }
   setInterval(() => { if (visible) drive(tl.progress()) }, 120)
   dusk = () => go.progress() > 0.08 && !go.reversed()
-  sceneBusy = () => { const p = tl.progress(); return visible && p > 0.24 && p < 0.995 && (p <= 0.62 ? video.currentTime < cues[1] - 0.12 : go.progress() < 1) }
+  sceneBusy = () => { const p = tl.progress(); return visible && p > 0.24 && p < 0.995 && (p <= 0.62 ? !shot.done : go.progress() < 1) }
 
   new ResizeObserver(() => { layout(); buildGo(); ScrollTrigger.refresh() }).observe(stick)
   document.fonts.ready.then(() => { layout(); buildGo() })
   dark.addEventListener('change', setTheme)
 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; 
-    if (!visible) video.pause()
-    // Kommer man tilbage til telefonen efter at have scrollet hurtigt forbi, skal den staa paa det rigtige sted
-    else if (goal !== cues[0] && video.paused && video.currentTime < goal - 0.05) video.currentTime = goal
+    // Skivens billeder fylder paa grafikkortet: de slippes, naar man er forbi, og hentes igen fra mellemlageret
+    if (!visible) { shot.skip(); dropSkive() } else if (filmOn) pickFilm()
   }).observe(stick)
 
   // --- Tegn kun naar noget har aendret sig; maal billedtiden mens der tegnes
   const times = []
   let last = 0, wasDrawing = false, frames = 0
-  if (/[?&]maal/.test(location.search)) maal(() => ({ p: tl.progress(), go: go.progress(), canvas: canvas.width + 'x' + canvas.height, skaerm: video.videoWidth, gl: renderer.getContext() }))
+  if (/[?&]maal/.test(location.search)) window.__gf = { shot, grab, skive: () => skive, go: () => go, p: () => tl.progress() }
+  if (/[?&]maal/.test(location.search)) maal(() => ({ p: tl.progress(), go: go.progress(), canvas: canvas.width + 'x' + canvas.height, skaerm: Math.round(shot.time), gl: renderer.getContext() }))
   function report() {
     if (times.length < 60) return
     const a = [...times].sort((x, y) => x - y)
@@ -423,18 +415,14 @@ async function start() {
   }
   renderer.setAnimationLoop(now => {
     if (!visible) { wasDrawing = false; return }
-    if (!video.paused) {
-      if (video.currentTime >= goal) video.pause()
-      else useVideo()
-      dirty = true
-    }
+    if (shot.step(now)) dirty = true
     if (!dirty) { wasDrawing = false; return }
     if (wasDrawing && now - last < 250) { times.push(now - last); if (times.length > 1200) times.shift(); if (++frames % 60 === 0) report() }
     last = now; wasDrawing = true; dirty = false; drawn = s.phase
     place()
     renderer.render(scene, camera)
     renderer.autoClear = false; renderer.render(fade, camera); renderer.autoClear = true
-    if (!ready) { ready = true; canvas.classList.add('on'); root.classList.add('live'); video.src = videoSrc(shown); video.load(); if (net?.downlink < 3) setTimeout(loadFilm, 2500); else loadFilm() }
+    if (!ready) { ready = true; canvas.classList.add('on'); root.classList.add('live'); loadRest(); if (net?.downlink < 3) setTimeout(loadFilm, 2500); else loadFilm() }
   })
 }
 
@@ -471,6 +459,6 @@ function maal(state) {
     if (++n % 30) return
     const line = k => { const a = [...D[k]].sort((x, y) => x - y); return a.length < 5 ? '' : `\n${k}: ${Math.round(1000 / (a.reduce((x, y) => x + y, 0) / a.length))} b/s, vaerst ${Math.round(a.at(-1))} ms, sene ${a.filter(x => x > 25).length}/${a.length}` }
     const v = film.getVideoPlaybackQuality?.(), k = skive?.stats, e = q.gl.getExtension('WEBGL_debug_renderer_info')
-    box.textContent = `${innerWidth}x${innerHeight} @${devicePixelRatio} laerred ${q.canvas} video ${q.skaerm}/${film.videoWidth}\n${e ? q.gl.getParameter(e.UNMASKED_RENDERER_WEBGL).slice(0, 50) : ''}${Object.keys(D).map(line).join('')}\n${k ? `skive uden film: klar ${k.klar} ms, vist ${k.vist}, sprunget over ${k.sprunget}` : `film ${skiveFejl}: start ${late.join(',')} ms, tabt ${v?.droppedVideoFrames}/${v?.totalVideoFrames}`}`
+    box.textContent = `${innerWidth}x${innerHeight} @${devicePixelRatio} laerred ${q.canvas} skaerm ${q.skaerm} ms\n${e ? q.gl.getParameter(e.UNMASKED_RENDERER_WEBGL).slice(0, 50) : ''}${Object.keys(D).map(line).join('')}\n${k ? `skive uden film: klar ${k.klar} ms, vist ${k.vist}, sprunget over ${k.sprunget}` : `film ${skiveFejl}: start ${late.join(',')} ms, tabt ${v?.droppedVideoFrames}/${v?.totalVideoFrames}`}`
   })
 }
