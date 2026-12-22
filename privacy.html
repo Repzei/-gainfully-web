@@ -142,7 +142,7 @@
   <div class="container">
     <div class="page-header">
       <h1>Privacy Policy</h1>
-      <p class="updated">Last updated: October 2026</p>
+      <p class="updated">Last updated: December 2026</p>
     </div>
 
     <div class="highlight-box">
@@ -164,12 +164,12 @@
       <li><strong>Account:</strong> your name and email address, provided when you register</li>
       <li><strong>Sign in with Google (optional):</strong> if you choose to sign in with Google, Google shares your name, email address and profile picture URL with us. We use them only to create your account and sign you in, and never share them with anyone</li>
       <li><strong>Sign in with Apple (optional, iPhone):</strong> if you choose to sign in with Apple, Apple shares an email address with us and, the first time only, your name. The email can be a private relay address if you use Hide My Email. We use them only to create your account and sign you in, and never share them with anyone. We do not store any Apple tokens</li>
-      <li><strong>Profile:</strong> optional fields you fill in yourself: age, body weight, height, fitness level, and training goals</li>
+      <li><strong>Profile:</strong> optional details you give us yourself: age, gender, body weight, height, fitness level, activity level, training goals and preferences, and any areas where you tell us you have pain</li>
       <li><strong>Workout data:</strong> the exercises, sets, reps, weights, and timestamps you log in the app</li>
-      <li><strong>AI conversations:</strong> messages you send to the AI trainer and the responses generated</li>
+      <li><strong>AI conversations:</strong> messages you send to the AI trainer, the responses generated, and the notes the AI trainer saves about you to remember what you have told it, such as injuries or equipment</li>
       <li><strong>Subscription status:</strong> whether you are on the free or Pro plan</li>
     </ul>
-    <p>We do not collect your location, contacts, camera or microphone access, or any health data beyond what you actively choose to log.</p>
+    <p>We do not collect your location, contacts or microphone recordings, or any health data beyond what you actively choose to give us. The app uses your camera or photos only when you choose to scan a training program or add a picture to a workout card.</p>
     <p><strong>Apple Health and Health Connect (optional):</strong> if you turn on health sync, the app writes your completed workouts (type, start and end time) to Apple Health or Health Connect on your device. We never read data from Apple Health or Health Connect, and health data is never sent to our servers, used for advertising, or shared with third parties.</p>
 
     <h2>3. How We Use Your Data</h2>
@@ -198,7 +198,14 @@
         <strong>Supabase</strong> (database and authentication): your account, profile, and workout data is stored in Supabase's infrastructure, hosted in the EU. <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase Privacy Policy</a>
       </li>
       <li>
-        <strong>Anthropic (Claude API)</strong>: messages you send to the AI trainer are sent to Anthropic's API to generate responses. Anthropic does not use your messages to train their models. <a href="https://www.anthropic.com/privacy" target="_blank" rel="noopener">Anthropic Privacy Policy</a>
+        <strong>Anthropic (Claude API)</strong>: provides the AI features. To generate a response, we send this data to Anthropic's API:
+        <ul>
+          <li><strong>AI trainer:</strong> your messages and recent conversation, your name, your profile (age, gender, height, body weight and weight history, fitness level, activity level, goals, preferences and any pain areas you have marked), the AI trainer's saved notes about you, and your training data (workouts, sets, records and programs)</li>
+          <li><strong>Coach note after a workout:</strong> your first name, goal, fitness level and training data</li>
+          <li><strong>Weekly report:</strong> your training data</li>
+          <li><strong>Program scan:</strong> the picture of the training program you choose to scan</li>
+        </ul>
+        We do not include your email address. Anthropic does not use your messages to train their models. <a href="https://www.anthropic.com/privacy" target="_blank" rel="noopener">Anthropic Privacy Policy</a>
       </li>
       <li>
         <strong>RevenueCat</strong>: verifies subscription status via the App Store and Google Play. RevenueCat receives your anonymised user ID and subscription events, not your payment details. <a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener">RevenueCat Privacy Policy</a>
