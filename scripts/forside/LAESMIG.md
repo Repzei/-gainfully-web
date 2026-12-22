@@ -4,7 +4,7 @@ Kilderne til gainfully.app's forside på 6 sprog. Siderne er færdige, statiske 
 
 - `tekster.mjs`: al tekst, priser og links pr. sprog
 - `stil.css`, `forside.js` (bevægelse og scroll), `tre.js` (de dele af three.js, der bruges)
-- `build.mjs`: `node build.mjs ny` bygger testsiden `/ny/`; `node build.mjs live` bygger de rigtige forsider
+- `build.mjs`: `node build.mjs live` bygger de rigtige forsider på 6 sprog (live siden 22/12-2026). `node build.mjs ny` bygger en skjult testudgave på `/ny/` til større ændringer; slet den igen bagefter. Testene bruger de rigtige forsider, medmindre `SIDE`/`BASE` er sat. Den gamle forside ligger i git-mærket `gammel-forside`
 - `telefon.mjs`: stillbilleder af telefonen, der vises, til 3D er klar (kør igen, hvis skærmoptagelser eller pose 1 ændres, og byg derefter igen)
 - `maaling.sql`: optælling uden cookies. Slukkes med `COUNT = null` i `build.mjs`
 - `test/`: `sprog`, `rul`, `pil`, `interaktion`, `net`, `fps` (kræver en lokal server på port 8811 og Playwright i `hero-prototype`)

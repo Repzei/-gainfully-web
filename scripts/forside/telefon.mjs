@@ -11,7 +11,7 @@ const jobs = langs.flatMap(l => ['light', 'dark'].flatMap(th => ['mobil', 'pc'].
 async function one({ l, th, size }) {
   const pc = size === 'pc', vp = pc ? { width: 1400, height: 1000 } : { width: 720, height: 1000 }
   const c = await b.newContext({ viewport: vp, deviceScaleFactor: 3, colorScheme: th, locale: 'da-DK' }), p = await c.newPage()
-  await p.goto(`http://127.0.0.1:${port}/ny/${T[l].dir}`)
+  await p.goto(`http://127.0.0.1:${port}/${T[l].dir}`)
   await p.waitForSelector('canvas.on', { timeout: 30000 })
   const te = await p.evaluate(() => parseFloat(document.documentElement.style.getPropertyValue('--te')))
   await p.addStyleTag({ content: 'html,body,.stick,.hero{background:none!important}.intro,nav,#next,.still,.film,.night,.ask,.cap,#fly,main::after{visibility:hidden!important}.stage,footer{display:none!important}canvas{mask-image:none!important;transition:none!important}' })

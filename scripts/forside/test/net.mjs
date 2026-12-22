@@ -9,7 +9,7 @@ async function load(name, { slow, block, motion, ms = 12000 } = {}) {
   await cdp.send('Network.enable'); let bytes = 0; cdp.on('Network.loadingFinished', e => { bytes += e.encodedDataLength })
   if (slow) { await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 }); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }) }
   await p.addInitScript(() => { window.__cls = 0; new PerformanceObserver(l => { window.__lcp = l.getEntries().at(-1) }).observe({ type: 'largest-contentful-paint', buffered: true }); new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) window.__cls += e.value })).observe({ type: 'layout-shift', buffered: true }) })
-  const t = Date.now(); await p.goto(O + '/ny/', { waitUntil: 'commit' })
+  const t = Date.now(); await p.goto(O + '/', { waitUntil: 'commit' })
   const pic = p.waitForFunction(() => { const i = document.querySelector('.still img'); return i?.complete && i.naturalWidth > 0 }, null, { timeout: 30000, polling: 50 }).then(() => Date.now() - t).catch(() => null)
   const on = await p.waitForSelector('canvas.on, .flat', { timeout: slow ? 35000 : ms, state: 'attached' }).then(() => Date.now() - t).catch(() => null), kB = Math.round(bytes / 1024)
   await p.waitForTimeout(1500)
@@ -22,13 +22,13 @@ async function goes(name, url, opt, want) {
   await p.route(/apple\.com|google\.com/, r => r.fulfill({ status: 200, contentType: 'text/html', body: 'butik' }))
   if (opt.saved) await p.addInitScript(l => localStorage.setItem('gainfully_lang', l), opt.saved)
   await p.goto(O + url).catch(() => {}); await p.waitForTimeout(700)
-  console.log(p.url().includes(want) && (want !== '/ny/' || p.url().endsWith('/ny/')) ? 'OK  ' : 'FEJL', name, p.url()); await c.close()
+  console.log(p.url().includes(want) && (want !== '/' || p.url() === O + '/') ? 'OK  ' : 'FEJL', name, p.url()); await c.close()
 }
 if (process.argv[2] !== 'kun-valg') await load('langsomt', { slow: true })
 await Promise.all([load('uden 3D', { block: /tre-|phone\.glb/ }), load('uden film', { block: /\.mp4/ }), load('uden bevaegelse', { motion: true })])
 const iph = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1', and = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36', bot = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
 await Promise.all([
-  goes('dansk bliver', '/ny/', { locale: 'da-DK' }, '/ny/'), goes('tysk', '/ny/', { locale: 'de-DE' }, '/ny/de/'), goes('brasiliansk', '/ny/', { locale: 'pt-BR' }, '/ny/pt-br/'), goes('svensk faar engelsk', '/ny/', { locale: 'sv-SE' }, '/ny/en/'),
-  goes('engelsk har valgt dansk', '/ny/', { locale: 'en-US', saved: 'da' }, '/ny/'), goes('Google bliver paa dansk', '/ny/', { locale: 'en-US', userAgent: bot }, '/ny/'), goes('dansker paa /de/ bliver', '/ny/de/', { locale: 'da-DK' }, '/ny/de/'),
+  goes('dansk bliver', '/', { locale: 'da-DK' }, '/'), goes('tysk', '/', { locale: 'de-DE' }, '/de/'), goes('brasiliansk', '/', { locale: 'pt-BR' }, '/pt-br/'), goes('svensk faar engelsk', '/', { locale: 'sv-SE' }, '/en/'),
+  goes('engelsk har valgt dansk', '/', { locale: 'en-US', saved: 'da' }, '/'), goes('Google bliver paa dansk', '/', { locale: 'en-US', userAgent: bot }, '/'), goes('dansker paa /de/ bliver', '/de/', { locale: 'da-DK' }, '/de/'),
   goes('QR iPhone', '/hent/', { userAgent: iph }, 'apps.apple.com'), goes('QR Android', '/hent/', { userAgent: and }, 'play.google.com')])
 await b.close()
