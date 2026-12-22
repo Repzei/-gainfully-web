@@ -390,7 +390,8 @@ addEventListener('click', e => { const m = $('.lang'); if (m.open && !m.contains
 addEventListener('keydown', e => { if (e.key === 'Escape') $('.lang').open = false })
 document.querySelectorAll('[data-lang]').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('gainfully_lang', a.dataset.lang) } catch { /* privat vindue */ } }))
 // --- Optaelling uden cookies: kun "en person gjorde X i dag", aldrig hvem
-if (G.count && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+// Kun paa den rigtige adresse, og ikke fra robotter og egne tests
+if (G.count && location.hostname === 'gainfully.app' && !navigator.webdriver && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
   const seen = new Set()
   const count = event => {
     if (seen.has(event)) return

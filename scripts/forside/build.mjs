@@ -15,8 +15,8 @@ const path = (rel, base = HERE) => decodeURIComponent(new URL(rel, base).pathnam
 const PREFIX = live ? '/' : '/ny/'
 const SITE = 'https://gainfully.app'
 const IOS = 'https://apps.apple.com/app/gainfully/id6775987256', PLAY = 'https://play.google.com/store/apps/details?id=com.gainfully.app'
-// Taendes, naar maaling.sql er koert i Supabase, og linjen staar i privatlivspolitikken
-const COUNT = null
+// Optaelling uden cookies (maaling.sql, koert 22/12-2026). Noeglen er den offentlige; null slukker
+const COUNT = { url: 'https://qhqppvfyksfmcurpoyqf.supabase.co/rest/v1/rpc/count_web', key: 'sb_publishable_msBu3acUCYQ1h6U2Um2brQ_7idvwo2e' }
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 // Tal og enhed maa ikke skilles ad ved linjeskift
