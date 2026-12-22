@@ -2,6 +2,7 @@
 // G saettes af siden: { screen, light: { cues, check }, dark: { cues, check }, count }
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { canSkive, makeSkive } from './skive.js'
 const G = window.G
 const root = document.documentElement
 gsap.registerPlugin(ScrollTrigger)
@@ -27,10 +28,33 @@ let filmOn = false
 const pickFilm = () => {
   if (!filmOn) return
   $('.film img').src = `${FILM}laeg-${tier()}-slut.jpg`
-  film.poster = `${FILM}laeg-${size()}-start.jpg`; film.src = `${FILM}laeg-${size()}.mp4?2`
+  film.poster = `${FILM}laeg-${size()}-start.jpg`
+  if (size() === 'mobil' && canSkive() && !skiveFejl) loadSkive()
+  else film.src = `${FILM}laeg-${size()}.mp4?2`
+}
+// Android: skivens billeder ligger klar paa grafikkortet (skive.js). Alle andre, og hvis det fejler: filmen
+let skive = null, skiveFejl = '', wantFilm = false
+const loadSkive = async () => {
+  if (skive) return
+  const c = document.createElement('canvas')
+  try {
+    skive = await makeSkive(c, `${FILM}skive.bin`)
+    $('.film').append(c)
+    // Er man allerede naaet ned til skiven, starter den nu
+    if (wantFilm) playFilm()
+    await skive.ready
+  } catch (e) {
+    skiveFejl = e.message; skive = null; c.remove(); pickFilm()
+    if (wantFilm) film.play().catch(() => {})
+  }
+}
+const playFilm = () => {
+  wantFilm = true
+  if (skive && size() === 'mobil') skive.play(500).then(done => { if (done) $('.film').classList.add('done') })
+  else if (film.src) film.play().catch(() => { film.style.display = 'none' })
 }
 // Telefoner faar filmen i 1080, saa den glider; naar den er faerdig, tager det skarpe stillbillede over
-const rewind = () => { $('.film').classList.remove('done'); if (film.currentTime) film.currentTime = 0 }
+const rewind = () => { $('.film').classList.remove('done'); wantFilm = false; skive?.reset(); if (film.currentTime) film.currentTime = 0 }
 film.addEventListener('ended', () => $('.film').classList.add('done'))
 // Saa snart filmen er hentet, spilles et oejeblik, saa afspilleren er varm, naar skiftet kommer
 film.addEventListener('loadeddata', () => { film.play().then(() => { film.pause(); film.currentTime = 0 }).catch(() => {}) }, { once: true })
@@ -159,7 +183,7 @@ async function start() {
   const gltf = await new THREE.GLTFLoader().loadAsync('/forside/phone.glb')
   // Optagelserne er klippet ens, men flueben nr. 2 sidder lidt forskelligt fra sprog til sprog
   const cues = G[theme()].cues
-  const canvas = $('canvas'), stick = $('.stick')
+  const canvas = $('.stick>canvas'), stick = $('.stick')
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   const scene = new THREE.Scene()
@@ -355,7 +379,7 @@ async function start() {
       .fromTo('.night', { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power1.inOut' }, 0.15)
       .fromTo('.film', { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' }, 0.5)
       .to(fly, { opacity: 0, duration: 0.2 }, 0.72)
-      .call(() => { if (!go.reversed()) film.play().catch(() => { film.style.display = 'none' }) }, null, 0.38)
+      .call(() => { if (!go.reversed()) playFilm() }, null, 0.38)
       .fromTo('.ask', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.7)
       .fromTo('.ask h2', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.72)
       .fromTo('.ask p', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.82)
@@ -446,7 +470,7 @@ function maal(state) {
     ;(q.go > 0 && q.go < 1 ? (q.go < 0.3 ? D.flugt : D.skive) : q.p > 0.005 && q.p < 0.47 ? D.zoom : D.rolig).push(d)
     if (++n % 30) return
     const line = k => { const a = [...D[k]].sort((x, y) => x - y); return a.length < 5 ? '' : `\n${k}: ${Math.round(1000 / (a.reduce((x, y) => x + y, 0) / a.length))} b/s, vaerst ${Math.round(a.at(-1))} ms, sene ${a.filter(x => x > 25).length}/${a.length}` }
-    const v = film.getVideoPlaybackQuality?.(), e = q.gl.getExtension('WEBGL_debug_renderer_info')
-    box.textContent = `${innerWidth}x${innerHeight} @${devicePixelRatio} laerred ${q.canvas} video ${q.skaerm}/${film.videoWidth}\n${e ? q.gl.getParameter(e.UNMASKED_RENDERER_WEBGL).slice(0, 50) : ''}${Object.keys(D).map(line).join('')}\nfilm: start ${late.join(',')} ms, tabt ${v?.droppedVideoFrames}/${v?.totalVideoFrames}`
+    const v = film.getVideoPlaybackQuality?.(), k = skive?.stats, e = q.gl.getExtension('WEBGL_debug_renderer_info')
+    box.textContent = `${innerWidth}x${innerHeight} @${devicePixelRatio} laerred ${q.canvas} video ${q.skaerm}/${film.videoWidth}\n${e ? q.gl.getParameter(e.UNMASKED_RENDERER_WEBGL).slice(0, 50) : ''}${Object.keys(D).map(line).join('')}\n${k ? `skive uden film: klar ${k.klar} ms, vist ${k.vist}, sprunget over ${k.sprunget}` : `film ${skiveFejl}: start ${late.join(',')} ms, tabt ${v?.droppedVideoFrames}/${v?.totalVideoFrames}`}`
   })
 }

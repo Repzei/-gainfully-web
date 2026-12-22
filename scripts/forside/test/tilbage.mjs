@@ -4,7 +4,7 @@ const b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--i
 const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }), errs = []; p.on('pageerror', e => errs.push(e.message))
 await p.goto(URL_); await p.waitForSelector('canvas.on'); await p.waitForTimeout(1500)
 const h = await p.evaluate(() => document.querySelector('.hero').offsetHeight - innerHeight), go = async (y, ms) => { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(ms) }
-const st = () => p.evaluate(() => { const c = document.querySelector('canvas'), v = document.querySelector('.film video'), cs = getComputedStyle(c); return { synlig: cs.visibility, y: Math.round(new DOMMatrix(cs.transform).m42), film: +v.currentTime.toFixed(2), faerdig: document.querySelector('.film').classList.contains('done') } })
+const st = () => p.evaluate(() => { const c = document.querySelector('.stick>canvas'), v = document.querySelector('.film video'), cs = getComputedStyle(c); return { synlig: cs.visibility, y: Math.round(new DOMMatrix(cs.transform).m42), film: +v.currentTime.toFixed(2), faerdig: document.querySelector('.film').classList.contains('done') } })
 const test = (navn, s, ok) => console.log(ok(s) ? 'OK  ' : 'FEJL', navn, JSON.stringify(s))
 for (const n of [1, 2]) {
   await go(h * 0.56, 3500); test(n + ' foer', await st(), s => s.synlig === 'visible' && s.y === 0)

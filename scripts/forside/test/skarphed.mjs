@@ -10,5 +10,5 @@ const shot = async (n, y, ms) => { await p.evaluate(y => scrollTo(0, y), y); awa
 const h = await p.evaluate(() => document.querySelector('.hero').offsetHeight - innerHeight)
 await shot(1, 0, 300); await shot(2, h * 0.56, 4500); await shot(3, h, 5000)
 for (const [n, q] of [[4, '.four'], [5, '.price'], [6, '.who'], [7, '.end']]) await shot(n, await p.evaluate(q => document.querySelector(q).getBoundingClientRect().top + scrollY, q), 3200)
-console.log(name, JSON.stringify(await p.evaluate(() => ({ canvas: document.querySelector('canvas').width, videoer: [...document.querySelectorAll('video')].map(v => v.currentSrc.split('/').pop() + ' ' + v.videoWidth + ' fejl:' + (v.error?.code ?? 0)), billeder: [...document.images].map(i => i.currentSrc.split('/').pop()) }))))
+console.log(name, JSON.stringify(await p.evaluate(() => ({ canvas: document.querySelector('.stick>canvas').width, videoer: [...document.querySelectorAll('video')].map(v => v.currentSrc.split('/').pop() + ' ' + v.videoWidth + ' fejl:' + (v.error?.code ?? 0)), billeder: [...document.images].map(i => i.currentSrc.split('/').pop()) }))))
 await b.close()

@@ -20,8 +20,8 @@ nav{position:absolute;inset:0 0 auto;z-index:4;height:56px;max-width:1240px;marg
 @media(hover:hover){.lang div a:hover,.lang summary:hover{color:var(--ink)}}
 .hero{position:relative;height:235svh}
 .stick{position:sticky;top:0;height:100svh;overflow:hidden}
-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s ease-out}
-canvas.on{opacity:1}
+.stick>canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s ease-out}
+.stick>canvas.on{opacity:1}
 .intro{position:relative;z-index:2;display:grid;justify-items:center;text-align:center;padding:clamp(76px,12svh,124px) 20px 0}
 h1{font-size:clamp(42px,6.6vw,84px);line-height:1.02;max-width:12ch}
 :is(:lang(de),:lang(fr),:lang(es),:lang(pt)) h1{font-size:clamp(37px,6vw,76px);max-width:17ch}
@@ -45,7 +45,7 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .stage{--stage:#020203;--ink:#F3F2EE;--mu:#B0B2B8;--line:#34363B;color-scheme:dark;background:var(--stage);color:var(--ink)}
 .night{position:absolute;inset:0;background:#020203;opacity:0}
 .film{position:absolute;inset:0;opacity:0}
-.film video,.film img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film video,.film img,.film canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #fly{position:absolute;z-index:3;left:0;top:0;width:72px;height:72px;overflow:visible;visibility:hidden;will-change:transform;pointer-events:none}
 #fly path{fill:none;stroke:#17181B;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ask{position:absolute;inset:0;z-index:2;--ink:#F3F2EE;--mu:#B0B2B8;--line:#34363B;color-scheme:dark;color:var(--ink);visibility:hidden;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;max-width:1240px;margin:0 auto;padding:clamp(56px,10svh,110px) 24px clamp(28px,5svh,56px)}
@@ -114,8 +114,9 @@ summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .flat .night,.flat #fly,.flat #next{display:none}
 #next{position:fixed;z-index:5;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));translate:-50% 0;display:grid;place-items:center;width:56px;height:48px;padding:0;border:0;background:none;color:var(--ink);opacity:.55;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,opacity .3s ease-out,visibility 0s}
-canvas{will-change:transform}
-.film video{transition:opacity .3s linear}.film.done video{opacity:0}
+.stick>canvas{will-change:transform}
+.film video,.film canvas{transition:opacity .3s linear}.film.done :is(video,canvas){opacity:0}
+@media(min-width:900px){.film canvas{display:none}}
 #next svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .dusk #next,.veil #next{color:#fff}
 #next.busy{opacity:.2}
