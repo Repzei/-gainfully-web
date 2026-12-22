@@ -59,14 +59,20 @@ async function loadSkive() {
 }
 const playFilm = () => {
   wantFilm = true
+  // Paa langsomt net er filmen maaske ikke bestilt endnu
+  loadFilm()
   if (skive && size() === 'mobil') skive.play(500).then(done => { if (done) $('.film').classList.add('done') })
-  else if (film.src) film.play().catch(() => { film.style.display = 'none' })
+  // Afbrudt (AbortError) er ikke et nej: kun hvis telefonen ikke vil spille, vises slutbilledet i stedet
+  else if (film.src) film.play().catch(e => { if (e.name !== 'AbortError') film.style.display = 'none' })
 }
 // Telefoner faar filmen i 1080, saa den glider; naar den er faerdig, tager det skarpe stillbillede over
 const rewind = () => { $('.film').classList.remove('done'); wantFilm = false; skive?.reset(); if (film.currentTime) film.currentTime = 0 }
 film.addEventListener('ended', () => $('.film').classList.add('done'))
 // Saa snart filmen er hentet, spilles et oejeblik, saa afspilleren er varm, naar skiftet kommer
-film.addEventListener('loadeddata', () => { film.play().then(() => { film.pause(); film.currentTime = 0 }).catch(() => {}) }, { once: true })
+// Er man allerede naaet til skiven, maa opvarmningen ikke standse den rigtige afspilning
+film.addEventListener('loadeddata', () => { if (!wantFilm) film.play().then(() => { if (!wantFilm) { film.pause(); film.currentTime = 0 } }).catch(() => {}) }, { once: true })
+// Skifter man fane midt i filmen, standser telefonen den: fortsaet, naar man er tilbage
+document.addEventListener('visibilitychange', () => { if (!document.hidden && wantFilm && !isDone() && !skive && film.src && film.paused) playFilm() })
 const loadFilm = () => { if (!filmOn) { filmOn = true; pickFilm() } }
 const lazy = [...document.querySelectorAll('video[data-src]')]
 const grab = new Map()
@@ -220,9 +226,11 @@ async function start() {
   }
   studio.add(new THREE.Mesh(new THREE.SphereGeometry(20), new THREE.MeshBasicMaterial({ color: 0x6a6c70, side: THREE.BackSide })))
   box(10, 5, 0, 12, 4, 7); box(5, 16, 12, 1, 1, 7); box(5, 16, -12, 2, 1, 6); box(12, 3, 0, -10, 8, 1.4)
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  scene.environment = pmrem.fromScene(studio, 0.03).texture
-  pmrem.dispose()
+  const light = () => { const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(studio, 0.03).texture; pmrem.dispose() }
+  light()
+  // Telefoner kan tage grafikken fra en fane i baggrunden. Saa vises stillbilledet, til den er tilbage
+  canvas.addEventListener('webglcontextlost', () => { canvas.classList.remove('on'); root.classList.remove('live') })
+  canvas.addEventListener('webglcontextrestored', () => { light(); dirty = true; if (ready) { canvas.classList.add('on'); root.classList.add('live') } })
 
   const phone = new THREE.Group()
   phone.add(gltf.scene)
@@ -235,7 +243,10 @@ async function start() {
 
   const sc = document.createElement('canvas'); sc.width = 256; sc.height = 420
   const g = sc.getContext('2d'); g.shadowColor = '#000'; g.shadowBlur = 44; g.shadowOffsetX = 1000
-  g.beginPath(); g.roundRect(-1000 + 62, 62, 132, 296, 22); g.fill()
+  g.beginPath(); g.moveTo(-1000 + 84, 62)
+  // arcTo og ikke roundRect: den findes foerst fra iOS 16
+  for (const [a, b, c, d] of [[194, 62, 194, 358], [194, 358, 62, 358], [62, 358, 62, 62], [62, 62, 194, 62]]) g.arcTo(a - 1000, b, c - 1000, d, 22)
+  g.fill()
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.16 * 256 / 132, 8.7 * 420 / 296), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, toneMapped: false }))
   shadow.position.set(0.15, -0.55, -1.3)
   phone.add(shadow)
@@ -252,7 +263,7 @@ async function start() {
   const shot = makeScreen(THREE, renderer, { checkY: G[theme()].check.y, mips: () => wideMq.matches })
   screen.material = shot.material
   let visible = true, shown = '', dirty = true
-  const loadRest = () => shot.rest([1, 2, 3].map(n => `${G.screen}-${shown}-${n}${hd()}.webp`)).then(() => { dirty = true }).catch(e => console.info('Skaerm:', e.message))
+  const loadRest = () => shot.rest([1, 2, 3].map(n => `${G.screen}-${shown}-${n}${hd()}.webp`)).then(() => { dirty = true })
   async function setTheme() {
     const th = theme()
     if (th === shown) return
@@ -386,7 +397,8 @@ async function start() {
     if (!go) return
     const ticked = shot.done
     if ((p > 0.62 && ticked) || p > 0.94) { if (go.reversed() || go.progress() === 0) { if (go.progress() === 0) rewind(); shot.skip(); go.timeScale(1).play() } }
-    else if (p < 0.5 && go.progress() > 0 && !go.reversed()) go.timeScale(2.2).reverse()
+    // Stoppet foer skiven ligger paa 0,56, saa eet svirp op er nok til at faa telefonen tilbage
+    else if (p < 0.6 && go.progress() > 0 && !go.reversed()) go.timeScale(2.2).reverse()
   }
   setInterval(() => { if (visible) drive(tl.progress()) }, 120)
   dusk = () => go.progress() > 0.08 && !go.reversed()
@@ -429,7 +441,7 @@ async function start() {
 // --- Sprogmenu og pris i den valuta, butikken viser
 addEventListener('click', e => { const m = $('.lang'); if (m.open && !m.contains(e.target)) m.open = false })
 addEventListener('keydown', e => { if (e.key === 'Escape') $('.lang').open = false })
-document.querySelectorAll('[data-lang]').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('gainfully_lang', a.dataset.lang) } catch { /* privat vindue */ } }))
+document.querySelectorAll('[data-lang]').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('gainfully_lang', a.dataset.lang) } catch { a.search = '?lang=' + a.dataset.lang } }))
 // --- Optaelling uden cookies: kun "en person gjorde X i dag", aldrig hvem
 // Kun paa den rigtige adresse, og ikke fra robotter og egne tests
 if (G.count && location.hostname === 'gainfully.app' && !navigator.webdriver && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {

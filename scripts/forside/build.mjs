@@ -81,7 +81,7 @@ ${ld(faq)}`
 
 // Kun paa forsiden uden sprog i adressen: send videre til besoegendes sprog, medmindre de har valgt dansk.
 // Soegerobotter bliver, saa Google ser den danske side paa den danske adresse
-const redirect = `(()=>{if(/bot|crawl|spider|slurp|lighthouse|facebookexternalhit/i.test(navigator.userAgent))return;let s;try{s=localStorage.getItem('gainfully_lang')}catch(e){}const m={en:'en/',de:'de/',fr:'fr/',es:'es/','pt-BR':'pt-br/',pt:'pt-br/'},n=(navigator.language||'en').toLowerCase().slice(0,2);const to=s==='da'?'':s?m[s]:n==='da'?'':m[n]||'en/';if(to)location.replace('${PREFIX}'+to+location.search+location.hash)})()`
+const redirect = `(()=>{if(/[?&]lang=da/.test(location.search))return;if(/bot|crawl|spider|slurp|lighthouse|facebookexternalhit/i.test(navigator.userAgent))return;let s;try{s=localStorage.getItem('gainfully_lang')}catch(e){}const m={en:'en/',de:'de/',fr:'fr/',es:'es/','pt-BR':'pt-br/',pt:'pt-br/'},n=(navigator.language||'en').toLowerCase().slice(0,2);const to=s==='da'?'':s?m[s]:n==='da'?'':m[n]||'en/';if(to)location.replace('${PREFIX}'+to+location.search+location.hash)})()`
 
 function page(lang, d) {
   const cap = n => JSON.parse(fs.readFileSync(path(`forside/skaerm/${lang}-${n}.json`, ROOT)))
@@ -102,6 +102,7 @@ ${head(lang, d)}
 <meta name="theme-color" content="#EFEFF1" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/png" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
+<script>if(location.hash.includes('type=recovery'))location.replace('/reset-password/'+location.hash)</script>
 ${lang === 'da' ? `<script>${redirect}</script>\n` : ''}<link rel="preload" href="/forside/skrift/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/forside/skrift/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="${entry}">
@@ -145,7 +146,7 @@ ${lang === 'da' ? `<script>${redirect}</script>\n` : ''}<link rel="preload" href
   </div>
 </section>
 
-<section class="scene stage price">
+<section class="scene stage price" id="download">
   ${pic('ende')}
   <div class="wrap">
     <h2 class="big" style="max-width:11ch">${t(d.price)}</h2>
@@ -177,7 +178,7 @@ ${other ? `<script>{const r=(navigator.language.split('-')[1]||'').toUpperCase()
     <div class="qr">${qr}<span>${t(d.scan)}</span></div>
   </div>
 </section>
-<section class="stage faq"><div class="wrap">
+<section class="stage faq" id="faq"><div class="wrap">
 ${d.faq.map(([q, a]) => `  <details><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('\n')}
 </div></section>
 </main>

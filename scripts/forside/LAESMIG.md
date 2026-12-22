@@ -16,3 +16,4 @@ Kom i gang: `npm install`, derefter `node build.mjs ny`.
 - `skaerm.js`: telefonens skærm. Fire stillbilleder pr. sprog og tema (`forside/skaerm/<sprog>-<tema>[-1..3][-hd]`), al bevægelse tegnes live. Billederne laves af `hero-prototype/render/skaerm.py` ud fra optagelserne.
 - `skive.js`: skiven og grebet på Android uden videoafspiller. Data laves af `hero-prototype/render/skive.mjs`. iPhone og pc bruger filmene.
 - **Kør altid `node test/valider.mjs 3` før en udgivelse** (serv på 8811, eller `SIDE=<adresse>`). Den optager skærmen på fire enheder og sammenligner hvert billede med renderingerne: spring i fluebenene, spøgelser, gentagelser, video på Android og vild scroll.
+- `node test/uheld.mjs`: langsomt net, manglende filer, tabt grafik, rotation, temaskift og glemt adgangskode. Kør den også før en udgivelse.

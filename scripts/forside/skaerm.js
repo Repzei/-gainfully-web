@@ -55,11 +55,12 @@ export function makeScreen(THREE, renderer, { checkY, mips }) {
   }).map(([k, value]) => [k, { value }]))
   const material = new THREE.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: FRAG, toneMapped: false })
   const wrap = (tex, image) => Object.assign(tex, image && { image }, { colorSpace: THREE.SRGBColorSpace, flipY: false, generateMipmaps: mips(), minFilter: mips() ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, anisotropy: renderer.capabilities.getMaxAnisotropy(), needsUpdate: true })
-  const image = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }) }
+  const image = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); const b = await r.blob(); return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }).catch(() => createImageBitmap(b)) }
+  const again = url => image(url).catch(() => new Promise(ok => setTimeout(ok, 1500)).then(() => image(url)))
   const set = (k, tex) => { const old = u[k].value; u[k].value = tex; if (old !== blank && !Object.values(u).some(x => x.value === old)) old.dispose() }
   const frame = () => new Promise(requestAnimationFrame)
 
-  let t = 0, goal = 0, home = 0, last = 0, full = false, job = 0
+  let t = 0, goal = 0, home = 0, last = 0, full = false, failed = false, job = 0
   function pose() {
     const [a, b, c] = TAP
     u.mixes.value.set(span(t, a, 420, ease.sine), span(t, b + 30, 460, ease.sine), span(t, c + 30, 460, ease.sine))
@@ -75,12 +76,14 @@ export function makeScreen(THREE, renderer, { checkY, mips }) {
   pose()
   return {
     material, uniforms: u,
-    get done() { return t >= END - 220 }, get time() { return t }, get ready() { return full },
+    // Kan billederne ikke hentes, gaar siden videre uden flueben i stedet for at haenge
+    get done() { return failed || t >= END - 220 }, get time() { return t }, get ready() { return full },
     // Foerst hjemskaermen, saa telefonen kan vises med det samme
-    async first(url) { const my = ++job, tex = await new THREE.TextureLoader().loadAsync(url); if (my !== job) return; full = false; set('s0', wrap(tex)) },
+    async first(url) { const my = ++job, tex = await new THREE.TextureLoader().loadAsync(url); if (my !== job) return; full = failed = false; set('s0', wrap(tex)) },
     // Resten, eet billede pr. skaermbillede, saa det ikke kan maerkes
     async rest(urls) {
-      const my = job, imgs = await Promise.all(urls.map(image))
+      const my = job, imgs = await Promise.all(urls.map(again)).catch(e => { console.info('Skaerm:', e.message) })
+      if (!imgs) { failed = my === job; return }
       for (const [i, img] of imgs.entries()) { const tex = wrap(new THREE.Texture(), img); await frame(); if (my !== job) return; renderer.initTexture(tex); set('s' + (i + 1), tex) }
       full = true
     },
