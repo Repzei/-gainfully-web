@@ -20,7 +20,7 @@
   <!-- Forside: English -->
   <url>
     <loc>https://gainfully.app/en/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="da"      href="https://gainfully.app/" />
@@ -35,7 +35,7 @@
   <!-- Forside: Deutsch -->
   <url>
     <loc>https://gainfully.app/de/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="da"      href="https://gainfully.app/" />
@@ -50,7 +50,7 @@
   <!-- Forside: Français -->
   <url>
     <loc>https://gainfully.app/fr/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="da"      href="https://gainfully.app/" />
@@ -65,7 +65,7 @@
   <!-- Forside: Español -->
   <url>
     <loc>https://gainfully.app/es/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="da"      href="https://gainfully.app/" />
@@ -80,7 +80,7 @@
   <!-- Forside: Português (BR) -->
   <url>
     <loc>https://gainfully.app/pt-br/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="da"      href="https://gainfully.app/" />
@@ -95,7 +95,7 @@
   <!-- Danish SEO landing page -->
   <url>
     <loc>https://gainfully.app/ai-traeningsforloeb.html</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/ai-traeningsforloeb.html" />
@@ -125,7 +125,7 @@
   <!-- Deutsch SEO landing page -->
   <url>
     <loc>https://gainfully.app/ki-trainingsplan.html</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/ai-traeningsforloeb.html" />
@@ -140,7 +140,7 @@
   <!-- Francais SEO landing page -->
   <url>
     <loc>https://gainfully.app/programme-musculation-ia.html</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/ai-traeningsforloeb.html" />
@@ -155,7 +155,7 @@
   <!-- Espanol SEO landing page -->
   <url>
     <loc>https://gainfully.app/plan-entrenamiento-ia.html</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/ai-traeningsforloeb.html" />
@@ -170,7 +170,7 @@
   <!-- Portugues BR SEO landing page -->
   <url>
     <loc>https://gainfully.app/plano-treino-ia.html</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/ai-traeningsforloeb.html" />
@@ -185,7 +185,7 @@
   <!-- AI personlig traener - dansk SEO landing page -->
   <url>
     <loc>https://gainfully.app/ai-personlig-traener.html</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/ai-personlig-traener.html" />
@@ -195,7 +195,7 @@
   <!-- Guide: Progressiv overload -->
   <url>
     <loc>https://gainfully.app/progressiv-overload.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/progressiv-overload.html" />
@@ -205,7 +205,7 @@
   <!-- Pillar article: Styrketræning app -->
   <url>
     <loc>https://gainfully.app/styrketraening-app.html</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/styrketraening-app.html" />
@@ -215,7 +215,7 @@
   <!-- Interactive tool: 1RM Beregner (DA) -->
   <url>
     <loc>https://gainfully.app/1rm-beregner.html</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/1rm-beregner.html" />
@@ -230,7 +230,7 @@
   <!-- Interactive tool: 1RM Calculator (EN) -->
   <url>
     <loc>https://gainfully.app/1rm-calculator.html</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/1rm-beregner.html" />
@@ -245,7 +245,7 @@
   <!-- Interactive tool: 1RM Rechner (DE) -->
   <url>
     <loc>https://gainfully.app/1rm-rechner.html</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/1rm-beregner.html" />
@@ -260,7 +260,7 @@
   <!-- Interactive tool: Calculateur 1RM (FR) -->
   <url>
     <loc>https://gainfully.app/calculateur-1rm.html</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/1rm-beregner.html" />
@@ -275,7 +275,7 @@
   <!-- Interactive tool: Calculadora 1RM (ES) -->
   <url>
     <loc>https://gainfully.app/calculadora-1rm.html</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/1rm-beregner.html" />
@@ -290,7 +290,7 @@
   <!-- Interactive tool: Calculadora 1RM (PT-BR) -->
   <url>
     <loc>https://gainfully.app/calculadora-1rm-br.html</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/1rm-beregner.html" />
@@ -305,7 +305,7 @@
   <!-- App landing: Progressiv Overload App -->
   <url>
     <loc>https://gainfully.app/progressiv-overload-app.html</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/progressiv-overload-app.html" />
@@ -315,7 +315,7 @@
   <!-- App landing: AI Traener App -->
   <url>
     <loc>https://gainfully.app/ai-traener-app.html</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/ai-traener-app.html" />
@@ -325,7 +325,7 @@
   <!-- Interactive tool: TDEE Beregner (DA) -->
   <url>
     <loc>https://gainfully.app/tdee-beregner.html</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/tdee-beregner.html" />
@@ -340,7 +340,7 @@
   <!-- Interactive tool: TDEE Calculator (EN) -->
   <url>
     <loc>https://gainfully.app/tdee-calculator.html</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/tdee-beregner.html" />
@@ -355,7 +355,7 @@
   <!-- Interactive tool: TDEE Rechner (DE) -->
   <url>
     <loc>https://gainfully.app/tdee-rechner.html</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/tdee-beregner.html" />
@@ -370,7 +370,7 @@
   <!-- Interactive tool: Calculateur TDEE (FR) -->
   <url>
     <loc>https://gainfully.app/calculateur-tdee.html</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/tdee-beregner.html" />
@@ -385,7 +385,7 @@
   <!-- Interactive tool: Calculadora TDEE (ES) -->
   <url>
     <loc>https://gainfully.app/calculadora-tdee.html</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/tdee-beregner.html" />
@@ -400,7 +400,7 @@
   <!-- Interactive tool: Calculadora TDEE (PT-BR) -->
   <url>
     <loc>https://gainfully.app/calculadora-tdee-br.html</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
     <xhtml:link rel="alternate" hreflang="da"    href="https://gainfully.app/tdee-beregner.html" />
@@ -415,7 +415,7 @@
   <!-- Guide: Begynder-træningsprogram (6 sprog) -->
   <url>
     <loc>https://gainfully.app/traeningsprogram-begynder.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/traeningsprogram-begynder.html" />
@@ -428,7 +428,7 @@
   </url>
   <url>
     <loc>https://gainfully.app/beginner-gym-workout-plan.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/traeningsprogram-begynder.html" />
@@ -441,7 +441,7 @@
   </url>
   <url>
     <loc>https://gainfully.app/trainingsplan-anfaenger.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/traeningsprogram-begynder.html" />
@@ -454,7 +454,7 @@
   </url>
   <url>
     <loc>https://gainfully.app/programme-musculation-debutant.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/traeningsprogram-begynder.html" />
@@ -467,7 +467,7 @@
   </url>
   <url>
     <loc>https://gainfully.app/rutina-gimnasio-principiantes.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/traeningsprogram-begynder.html" />
@@ -480,7 +480,7 @@
   </url>
   <url>
     <loc>https://gainfully.app/treino-academia-iniciantes.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/traeningsprogram-begynder.html" />
@@ -573,7 +573,7 @@
   </url>
   <url>
     <loc>https://gainfully.app/terms.html</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
@@ -581,7 +581,7 @@
   <!-- Guide: Plateau i styrketræning (6 sprog) -->
   <url>
     <loc>https://gainfully.app/plateau-styrketraening.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/plateau-styrketraening.html" />
@@ -594,7 +594,7 @@
   </url>
   <url>
     <loc>https://gainfully.app/strength-plateau.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/plateau-styrketraening.html" />
@@ -607,7 +607,7 @@
   </url>
   <url>
     <loc>https://gainfully.app/plateau-krafttraining.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/plateau-styrketraening.html" />
@@ -620,7 +620,7 @@
   </url>
   <url>
     <loc>https://gainfully.app/plateau-musculation.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/plateau-styrketraening.html" />
@@ -633,7 +633,7 @@
   </url>
   <url>
     <loc>https://gainfully.app/estancamiento-gimnasio.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/plateau-styrketraening.html" />
@@ -646,7 +646,7 @@
   </url>
   <url>
     <loc>https://gainfully.app/plato-musculacao.html</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
     <xhtml:link rel="alternate" hreflang="da" href="https://gainfully.app/plateau-styrketraening.html" />
