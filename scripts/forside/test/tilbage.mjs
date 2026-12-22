@@ -8,7 +8,7 @@ const st = () => p.evaluate(() => { const c = document.querySelector('canvas'), 
 const test = (navn, s, ok) => console.log(ok(s) ? 'OK  ' : 'FEJL', navn, JSON.stringify(s))
 for (const n of [1, 2]) {
   await go(h * 0.56, 3500); test(n + ' foer', await st(), s => s.synlig === 'visible' && s.y === 0)
-  await go(h, 4500); test(n + ' efter', await st(), s => s.synlig === 'hidden' && s.film > 1.3 && s.faerdig)
+  await go(h, 4500); test(n + ' efter', await st(), s => s.synlig === 'hidden' && s.film > 1.8 && s.faerdig)
   await go(0, 2500); test(n + ' op igen', await st(), s => s.synlig === 'visible' && s.y === 0)
 }
 console.log('fejl', errs); await b.close()

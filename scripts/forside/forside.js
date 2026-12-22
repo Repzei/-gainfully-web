@@ -27,7 +27,7 @@ let filmOn = false
 const pickFilm = () => {
   if (!filmOn) return
   $('.film img').src = `${FILM}laeg-${tier()}-slut.jpg`
-  film.poster = `${FILM}laeg-${size()}-start.jpg`; film.src = `${FILM}laeg-${size()}.mp4`
+  film.poster = `${FILM}laeg-${size()}-start.jpg`; film.src = `${FILM}laeg-${size()}.mp4?2`
 }
 // Telefoner faar filmen i 1080, saa den glider; naar den er faerdig, tager det skarpe stillbillede over
 const rewind = () => { $('.film').classList.remove('done'); if (film.currentTime) film.currentTime = 0 }
@@ -54,7 +54,7 @@ if (!still) {
 
 // --- Pilen
 const next = $('#next')
-let ready = false, sceneBusy = () => false, glide = null, aim = 0, glideDir = 0, glideEnd = 0
+let ready = false, sceneBusy = () => false, dusk = () => false, glide = null, aim = 0, glideDir = 0, glideEnd = 0
 // Scenernes stop. Er en scene hoejere end skaermen, faar den flere stop, saa intet springes over
 function stops() {
   const h = $('.hero').offsetHeight - innerHeight, out = ready ? [{ y: 0, t: 1.8 }, { y: h * 0.56, t: 2.3 }, { y: h * 0.9, t: 1.1 }] : [{ y: 0, t: 1.4 }]
@@ -143,6 +143,7 @@ setInterval(() => {
   const busy = !!glide || waiting || sceneBusy()
   if (next.classList.contains('busy') && !busy) { next.classList.add('ready'); setTimeout(() => next.classList.remove('ready'), 1900) }
   next.classList.toggle('busy', busy)
+  root.classList.toggle('dusk', dusk())
   const gone = $('.end').getBoundingClientRect().top < innerHeight * 0.45
   next.classList.toggle('gone', gone)
   root.classList.toggle('veil', !gone && !root.classList.contains('flat') && $('.four').getBoundingClientRect().top < innerHeight * 0.1)
@@ -219,7 +220,7 @@ async function start() {
     const poster = await new THREE.TextureLoader().loadAsync(`${G.screen}-${th}${hd()}.jpg`)
     if (shown !== th) return
     setMap(poster)
-    videoOn = false
+    videoOn = asked = false
     // Temaskift midt i forloebet: hop til den scene, man staar i
     video.onloadeddata = () => { if (goal !== cues[0]) { video.currentTime = goal; useVideo() } }
     video.onerror = () => { if (hd()) { tooBig(); video.src = `${G.screen}-${th}.mp4`; video.load() } }
@@ -228,7 +229,14 @@ async function start() {
   video.onseeked = () => { if (goal !== cues[0]) useVideo(); dirty = true }
 
   // Hjem-skaermen er et stillbillede (skarpere), indtil videoen foerste gang skal vise noget nyt
-  const useVideo = () => { if (!videoOn && video.readyState >= 2) { videoOn = true; setMap(new THREE.VideoTexture(video)) } }
+  // Skiftet sker foerst, naar videoen har vist et billede: ellers er skaermen sort et oejeblik
+  let asked = false
+  const useVideo = () => {
+    if (videoOn || asked || video.readyState < 2) return
+    asked = true
+    const src = video.src, show = () => { asked = false; if (videoOn || video.src !== src) return; videoOn = true; const t = new THREE.VideoTexture(video); t.needsUpdate = true; setMap(t) }
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(show); else setTimeout(show, 150)
+  }
 
   // Videoen spiller frem til det sted, scroll er naaet til, og holder der. Er man scrollet hurtigt
   // forbi en scene, springes den over, saa skaermen aldrig halter efter teksten
@@ -347,7 +355,7 @@ async function start() {
       .fromTo('.night', { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power1.inOut' }, 0.15)
       .fromTo('.film', { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' }, 0.5)
       .to(fly, { opacity: 0, duration: 0.2 }, 0.72)
-      .call(() => { if (!go.reversed()) film.play().catch(() => { film.style.display = 'none' }) }, null, 0.88)
+      .call(() => { if (!go.reversed()) film.play().catch(() => { film.style.display = 'none' }) }, null, 0.38)
       .fromTo('.ask', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.7)
       .fromTo('.ask h2', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.72)
       .fromTo('.ask p', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.82)
@@ -365,6 +373,7 @@ async function start() {
     else if (p < 0.5 && go.progress() > 0 && !go.reversed()) go.timeScale(2.2).reverse()
   }
   setInterval(() => { if (visible) drive(tl.progress()) }, 120)
+  dusk = () => go.progress() > 0.08 && !go.reversed()
   sceneBusy = () => { const p = tl.progress(); return visible && p > 0.24 && p < 0.995 && (p <= 0.62 ? video.currentTime < cues[1] - 0.12 : go.progress() < 1) }
 
   new ResizeObserver(() => { layout(); buildGo(); ScrollTrigger.refresh() }).observe(stick)
@@ -380,6 +389,7 @@ async function start() {
   // --- Tegn kun naar noget har aendret sig; maal billedtiden mens der tegnes
   const times = []
   let last = 0, wasDrawing = false, frames = 0
+  if (/[?&]maal/.test(location.search)) maal(() => ({ p: tl.progress(), go: go.progress(), canvas: canvas.width + 'x' + canvas.height, skaerm: video.videoWidth, gl: renderer.getContext() }))
   function report() {
     if (times.length < 60) return
     const a = [...times].sort((x, y) => x - y)
@@ -420,4 +430,23 @@ if (G.count && location.hostname === 'gainfully.app' && !navigator.webdriver && 
   count('besoeg')
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); count('bund') } }, { threshold: 0.3 }).observe($('.end'))
   document.querySelectorAll('a[href*="apps.apple.com"],a[href*="play.google.com"]').forEach(a => a.addEventListener('click', () => count(a.href.includes('apple') ? 'iphone' : 'android')))
+}
+
+// --- Maaling paa en rigtig telefon: aabn siden med ?maal. Viser billedtider for zoom, udflyvning og skive
+function maal(state) {
+  const box = document.body.appendChild(document.createElement('pre'))
+  box.style.cssText = 'position:fixed;z-index:99;left:8px;top:60px;margin:0;padding:10px;background:#000c;color:#fff;font:12px/1.5 monospace;pointer-events:none;white-space:pre-wrap;max-width:92vw'
+  const D = { rolig: [], zoom: [], flugt: [], skive: [] }, late = []
+  let last = 0, asked = 0, n = 0
+  film.addEventListener('play', () => { asked = performance.now() }); film.addEventListener('playing', () => { if (asked) late.push(Math.round(performance.now() - asked)); asked = 0 })
+  requestAnimationFrame(function f(t) {
+    requestAnimationFrame(f)
+    const d = t - last, q = state(); last = t
+    if (d > 1000) return
+    ;(q.go > 0 && q.go < 1 ? (q.go < 0.3 ? D.flugt : D.skive) : q.p > 0.005 && q.p < 0.47 ? D.zoom : D.rolig).push(d)
+    if (++n % 30) return
+    const line = k => { const a = [...D[k]].sort((x, y) => x - y); return a.length < 5 ? '' : `\n${k}: ${Math.round(1000 / (a.reduce((x, y) => x + y, 0) / a.length))} b/s, vaerst ${Math.round(a.at(-1))} ms, sene ${a.filter(x => x > 25).length}/${a.length}` }
+    const v = film.getVideoPlaybackQuality?.(), e = q.gl.getExtension('WEBGL_debug_renderer_info')
+    box.textContent = `${innerWidth}x${innerHeight} @${devicePixelRatio} laerred ${q.canvas} video ${q.skaerm}/${film.videoWidth}\n${e ? q.gl.getParameter(e.UNMASKED_RENDERER_WEBGL).slice(0, 50) : ''}${Object.keys(D).map(line).join('')}\nfilm: start ${late.join(',')} ms, tabt ${v?.droppedVideoFrames}/${v?.totalVideoFrames}`
+  })
 }
