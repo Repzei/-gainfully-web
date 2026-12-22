@@ -1,0 +1,403 @@
+// Forsidens bevaegelse: 3D-telefon, scener og scroll. Bygges med esbuild (build.mjs) til /forside/
+// G saettes af siden: { screen, light: { cues, check }, dark: { cues, check }, count }
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+const G = window.G
+const root = document.documentElement
+gsap.registerPlugin(ScrollTrigger)
+const $ = s => document.querySelector(s)
+const dark = matchMedia('(prefers-color-scheme: dark)')
+const theme = () => dark.matches ? 'dark' : 'light'
+const flat = why => { console.info('Flad udgave:', why); root.classList.add('flat'); $('.flatphone').src = `${G.screen}-${theme()}.jpg` }
+const FILM = '/forside/film/'
+
+// --- Scenerne: scroll starter dem, og saa koerer de selv een gang
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+const wideMq = matchMedia('(min-width:900px)')
+const size = () => wideMq.matches ? 'pc' : 'mobil'
+// Skarpe telefonskaerme faar den fulde oploesning; kan enheden ikke afspille den, bruges den mindre
+const net = navigator.connection
+let small = !!net && (net.saveData || net.downlink < 3 || /2g|3g/.test(net.effectiveType))
+const hd = () => !small && (wideMq.matches || innerWidth * devicePixelRatio > 1100) ? '-hd' : ''
+const tier = () => wideMq.matches ? 'pc' : 'mobil' + hd()
+if (/android/i.test(navigator.userAgent)) $('#go').href = 'https://play.google.com/store/apps/details?id=com.gainfully.app'
+// Filmene hentes foerst, naar telefonen er klar, saa de ikke stjaeler nettet fra det foerste man ser
+const film = $('.film video')
+let filmOn = false
+const pickFilm = () => {
+  if (!filmOn) return
+  $('.film img').src = `${FILM}laeg-${tier()}-slut.jpg`
+  film.poster = `${FILM}laeg-${tier()}-start.jpg`; film.src = `${FILM}laeg-${tier()}.mp4`
+}
+const loadFilm = () => { if (!filmOn) { filmOn = true; pickFilm() } }
+const lazy = [...document.querySelectorAll('video[data-src]')]
+const pickLazy = v => { v.poster = `${FILM}${v.dataset.src}-${tier()}.jpg`; if (!still) v.src = `${FILM}${v.dataset.src}-${tier()}.mp4` }
+const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); e.target.dataset.on = 1; pickLazy(e.target) } }), { rootMargin: '200% 0px' })
+lazy.forEach(v => near.observe(v))
+const pickFilms = () => { pickFilm(); lazy.filter(v => v.dataset.on).forEach(pickLazy) }
+const tooBig = () => { if (!small && hd()) { small = true; pickFilms(); return true } }
+for (const v of [film, ...lazy]) v.addEventListener('error', () => { if (v.error) tooBig() })
+wideMq.addEventListener('change', pickFilms)
+if (!still) {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return
+    e.target.classList.add('in'); e.target.querySelector('video')?.play().catch(() => {}); io.unobserve(e.target)
+  }), { threshold: 0.35 })
+  document.querySelectorAll('.four,.who,.end').forEach(el => { el.classList.add('js'); io.observe(el.querySelector('.log') ?? el) })
+  new MutationObserver(() => $('.log').classList.contains('in') && $('.four').classList.add('in')).observe($('.log'), { attributeFilter: ['class'] })
+}
+
+// --- Pilen
+const next = $('#next')
+let ready = false, sceneBusy = () => false, glide = null, aim = 0, glideDir = 0, glideEnd = 0
+// Scenernes stop. Er en scene hoejere end skaermen, faar den flere stop, saa intet springes over
+function stops() {
+  const h = $('.hero').offsetHeight - innerHeight, out = ready ? [{ y: 0, t: 1.8 }, { y: h * 0.56, t: 2.3 }, { y: h * 0.9, t: 1.1 }] : [{ y: 0, t: 1.4 }]
+  for (const el of document.querySelectorAll('.four,.price,.who,.end')) {
+    const top = el.getBoundingClientRect().top + scrollY, rest = el.offsetHeight - innerHeight
+    out.push({ y: top, t: 1.4 })
+    if (rest <= innerHeight * 0.08 || el.matches('.end')) continue
+    const n = Math.ceil(rest / (innerHeight * 0.8))
+    for (let k = 1; k <= n; k++) out.push({ y: top + rest * k / n, t: 1.1 })
+  }
+  return out
+}
+function stopGlide() { glide?.kill(); glide = null }
+function glideTo(to, t) {
+  const moving = !!glide
+  stopGlide(); aim = to; glideDir = Math.sign(to - scrollY)
+  const pos = { y: scrollY }
+  // Er siden allerede i bevaegelse, fortsaetter den uden at staa stille foerst
+  glide = gsap.to(pos, { y: to, duration: t, ease: moving ? 'power2.out' : 'sine.inOut', onUpdate: () => scrollTo(0, pos.y), onComplete: () => { glide = null; glideEnd = performance.now() } })
+}
+// Naeste stop i en retning. Efter sidste scene (spoergsmaal og bund) er scroll helt fri
+function target(dir) {
+  const all = stops(), last = all.at(-1).y, slack = innerHeight * 0.04, from = glide ? aim : scrollY
+  if (dir > 0) return all.find(s => s.y > from + slack)
+  return from > last + innerHeight * 0.25 ? undefined : all.findLast(s => s.y < from - slack)
+}
+// Paa langsomt net kan man scrolle, foer telefonen er klar: vent et oejeblik, og gaa ellers videre til naeste scene
+let waiting = false
+const step = dir => {
+  if (dir > 0 && !ready && scrollY < innerHeight * 0.2 && !waiting) {
+    waiting = true
+    const until = performance.now() + 1500, t = setInterval(() => { if (ready || performance.now() > until) { clearInterval(t); step(dir); waiting = false } }, 80)
+    return
+  }
+  if (waiting && !ready && dir > 0 && glide) return
+  const to = target(dir); if (to) glideTo(to.y, dir > 0 ? (glide ? Math.min(1.1, to.t) : to.t) : 1.2)
+}
+next.addEventListener('click', () => step(1))
+
+// --- Eet scroll = een scene, i samme tempo som pilen. Et nyt scroll undervejs gaar videre, saa ingen bliver laast
+const guided = () => !root.classList.contains('flat') && !still && (window.visualViewport?.scale ?? 1) < 1.02
+let wheelAt = -1e4, wheelSize = 0, touch = null
+addEventListener('wheel', e => {
+  if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !guided()) return
+  // Et styrefelt sender efterloeb i op til et sekund, og det bliver hele tiden svagere. Et nyt scroll kommer efter en
+  // pause eller er mindst lige saa kraftigt. timeStamp er haendelsens egen tid, saa en travl side ikke ligner en pause
+  const dir = Math.sign(e.deltaY), size = Math.abs(e.deltaY) * (e.deltaMode ? 16 : 1), gap = e.timeStamp - wheelAt
+  const strong = size > 4 && size >= wheelSize, fresh = gap > 400 || (gap > 200 && strong)
+  wheelAt = e.timeStamp; wheelSize = size
+  if (!target(dir)) { if (glide) e.preventDefault(); return }
+  e.preventDefault()
+  if (fresh || (glide ? dir !== glideDir : strong && performance.now() - glideEnd > 300)) step(dir)
+}, { passive: false })
+addEventListener('touchstart', e => { touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, done: false } : null }, { passive: true })
+addEventListener('touchmove', e => {
+  if (!touch || e.touches.length > 1 || !guided()) return
+  const dy = touch.y - e.touches[0].clientY, dx = touch.x - e.touches[0].clientX
+  if (touch.done) { if (e.cancelable) e.preventDefault(); return }
+  if (Math.abs(dx) > Math.abs(dy) || !dy || !target(Math.sign(dy)) || !e.cancelable) return
+  e.preventDefault()
+  if (Math.abs(dy) > 12) { touch.done = true; step(Math.sign(dy)) }
+}, { passive: false })
+for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, () => { touch = null }, { passive: true })
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || !guided()) return
+  const dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key]
+  if (!dir) { stopGlide(); return }
+  if (e.key === ' ' && e.target.closest?.('a,button,summary,input')) return
+  if (target(dir)) { e.preventDefault(); if (!e.repeat || !glide) step(dir) }
+})
+// Traek i scrollbaren vinder over et glid
+addEventListener('pointerdown', e => { if (e.clientX >= root.clientWidth) stopGlide() }, { passive: true })
+// Lander man mellem to scener (scrollbar, fart fra bunden), glider siden paa plads
+let settle
+addEventListener('scroll', () => {
+  clearTimeout(settle)
+  settle = setTimeout(() => {
+    if (glide || touch || !guided()) return
+    const all = stops()
+    if (scrollY >= all.at(-1).y) return
+    const near = all.reduce((a, b) => Math.abs(b.y - scrollY) < Math.abs(a.y - scrollY) ? b : a)
+    if (Math.abs(near.y - scrollY) > 2) glideTo(near.y, 0.7)
+  }, 350)
+}, { passive: true })
+setInterval(() => {
+  const busy = !!glide || waiting || sceneBusy()
+  if (next.classList.contains('busy') && !busy) { next.classList.add('ready'); setTimeout(() => next.classList.remove('ready'), 1900) }
+  next.classList.toggle('busy', busy)
+  const gone = $('.end').getBoundingClientRect().top < innerHeight * 0.45
+  next.classList.toggle('gone', gone)
+  root.classList.toggle('veil', !gone && !root.classList.contains('flat') && $('.four').getBoundingClientRect().top < innerHeight * 0.1)
+}, 120)
+
+const hasWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } }
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) flat('reduceret bevægelse er slået til')
+else if (!hasWebGL()) flat('enheden understøtter det ikke')
+else start().catch(e => { console.error(e); flat('3D kunne ikke indlæses') })
+
+async function start() {
+  const THREE = await import('./tre.js')
+  const gltf = await new THREE.GLTFLoader().loadAsync('/forside/phone.glb')
+  // Optagelserne er klippet ens, men flueben nr. 2 sidder lidt forskelligt fra sprog til sprog
+  const cues = G[theme()].cues
+  const canvas = $('canvas'), stick = $('.stick')
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  const scene = new THREE.Scene()
+  const FOV = 24
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 10, 20000)
+
+  // Studielys: lyse flader i et graat rum, som titanrammen spejler
+  const studio = new THREE.Scene()
+  const box = (w, h, x, y, z, power) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide }))
+    m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m)
+  }
+  studio.add(new THREE.Mesh(new THREE.SphereGeometry(20), new THREE.MeshBasicMaterial({ color: 0x6a6c70, side: THREE.BackSide })))
+  box(10, 5, 0, 12, 4, 7); box(5, 16, 12, 1, 1, 7); box(5, 16, -12, 2, 1, 6); box(12, 3, 0, -10, 8, 1.4)
+  const pmrem = new THREE.PMREMGenerator(renderer)
+  scene.environment = pmrem.fromScene(studio, 0.03).texture
+  pmrem.dispose()
+
+  const phone = new THREE.Group()
+  phone.add(gltf.scene)
+  scene.add(phone)
+  const screen = gltf.scene.getObjectByName('Screen')
+  screen.material = new THREE.MeshBasicMaterial({ toneMapped: false })
+  // Glasset over skaermen: sort og additivt, saa kun spejlingerne kan ses
+  const glare = new THREE.Mesh(screen.geometry, new THREE.MeshStandardMaterial({ color: 0, roughness: 0.12, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 0.55 }))
+  glare.position.z = 0.004
+  screen.parent.add(glare)
+
+  const sc = document.createElement('canvas'); sc.width = 256; sc.height = 420
+  const g = sc.getContext('2d'); g.shadowColor = '#000'; g.shadowBlur = 44; g.shadowOffsetX = 1000
+  g.beginPath(); g.roundRect(-1000 + 62, 62, 132, 296, 22); g.fill()
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.16 * 256 / 132, 8.7 * 420 / 296), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, toneMapped: false }))
+  shadow.position.set(0.15, -0.55, -1.3)
+  phone.add(shadow)
+
+  // --- Skaermens indhold: poster foerst, video naar den har et billede
+  const video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' })
+  video.defaultPlaybackRate = 1.3
+  video.setAttribute('playsinline', ''); video.setAttribute('muted', '')
+  let visible = true
+  let shown = '', dirty = true, goal = cues[0], videoOn = false
+  const setMap = t => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = wideMq.matches; t.minFilter = wideMq.matches ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); screen.material.map?.dispose(); screen.material.map = t; screen.material.needsUpdate = true; dirty = true }
+  const videoSrc = th => `${G.screen}-${th}${hd()}.mp4`
+  async function setTheme() {
+    const th = theme()
+    if (th === shown) return
+    shown = th
+    $('#fly rect').style.fill = th === 'dark' ? '#3BD996' : '#189665'
+    shadow.material.opacity = th === 'dark' ? 0.75 : 0.28
+    const poster = await new THREE.TextureLoader().loadAsync(`${G.screen}-${th}${hd()}.jpg`)
+    if (shown !== th) return
+    setMap(poster)
+    videoOn = false
+    // Temaskift midt i forloebet: hop til den scene, man staar i
+    video.onloadeddata = () => { if (goal !== cues[0]) { video.currentTime = goal; useVideo() } }
+    video.onerror = () => { if (hd()) { tooBig(); video.src = `${G.screen}-${th}.mp4`; video.load() } }
+    if (ready) { video.src = videoSrc(th); video.load() }
+  }
+  video.onseeked = () => { if (goal !== cues[0]) useVideo(); dirty = true }
+
+  // Hjem-skaermen er et stillbillede (skarpere), indtil videoen foerste gang skal vise noget nyt
+  const useVideo = () => { if (!videoOn && video.readyState >= 2) { videoOn = true; setMap(new THREE.VideoTexture(video)) } }
+
+  // Videoen spiller frem til det sted, scroll er naaet til, og holder der. Er man scrollet hurtigt
+  // forbi en scene, springes den over, saa skaermen aldrig halter efter teksten
+  function setGoal(i) {
+    if (cues[i] === goal) return
+    goal = cues[i]
+    if (!video.duration) return
+    if (video.currentTime > goal) { video.pause(); video.currentTime = goal; return }
+    video.play().then(useVideo).catch(() => { video.currentTime = goal; useVideo() })
+  }
+
+  // --- Positurer. 1 enhed i scenen = 1 CSS-pixel, saa telefonen kan placeres efter layoutet
+  const PW = 4.16, PH = 8.70
+  let vw = 0, vh = 0, poses = []
+  function layout() {
+    vw = stick.clientWidth; vh = stick.clientHeight
+    // Fuld skaermoploesning, men hoejst ca. 4 mio. pixels, saa store skaerme ikke bliver tunge
+    renderer.setPixelRatio(Math.min(wideMq.matches ? Math.max(devicePixelRatio, 2) : devicePixelRatio, 4, Math.sqrt(5.2e6 / (vw * vh))))
+    renderer.setSize(vw, vh, false)
+    camera.aspect = vw / vh
+    camera.position.z = vh / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+    camera.updateProjectionMatrix()
+    const wide = vw >= 900
+    const btns = $('.free')
+    const textEnd = btns.offsetTop + btns.offsetHeight
+    // fokus = punkt paa telefonen (enheder fra midten), der skal ligge i x,y (px fra skaermens midte)
+    const pose = (w, x, y, fx, fy, rx, ry, rz) => ({ k: w / PW, x, y, fx, fy, rx, ry, rz })
+    const top = y => vh / 2 - y
+    const capH = wide ? 0 : Math.max(...[...document.querySelectorAll('.cap')].map(c => c.offsetHeight)) + Math.min(40, Math.max(20, vh * 0.04)) + 24
+    const cx = wide ? vw * 0.2 : 0
+    const zoomW = wide ? Math.min(vw * 0.46, 820) : vw * 1.1
+    poses = [
+      pose(wide ? Math.min(400, vh * 0.46) : Math.min(330, vw * 0.76), 0, top(textEnd + (wide ? 76 : 34)), 0, PH / 2, -0.5, -0.42, 0.1),
+      pose(wide ? Math.min(420, vh * 0.48) : vw * 0.82, 0, 0, 0, 0, -0.06, -0.1, 0),
+      pose(zoomW, cx, wide ? 0 : top(capH + zoomW / PW * (PH / 2 - 2.24) + 10), wide ? 0 : 0, wide ? 1.75 : 2.24, 0.02, wide ? -0.16 : 0, 0),
+    ]
+    dirty = true
+  }
+
+  const s = { phase: 0, exit: 0 }
+  const lerp = (a, b, t) => a + (b - a) * t
+  const focus = new THREE.Vector3()
+  function place() {
+    const i = Math.min(poses.length - 2, Math.floor(s.phase)), t = s.phase - i, a = poses[i], b = poses[i + 1]
+    // Stoerrelsen interpoleres logaritmisk, saa zoomet foeles jaevnt
+    const k = Math.exp(lerp(Math.log(a.k), Math.log(b.k), t))
+    phone.scale.setScalar(k)
+    phone.rotation.set(lerp(a.rx, b.rx, t), lerp(a.ry, b.ry, t), lerp(a.rz, b.rz, t))
+    focus.set(lerp(a.fx, b.fx, t), lerp(a.fy, b.fy, t), 0.24).multiplyScalar(k).applyEuler(phone.rotation)
+    phone.position.set(lerp(a.x, b.x, t) - focus.x, lerp(a.y, b.y, t) - focus.y + s.exit * (vh * 0.5 + PH * poses[2].k * 1.15), -focus.z)
+  }
+
+  // CHECK: hvor flueben nr. 2 sidder paa skaermoptagelsen
+  screen.geometry.computeBoundingBox()
+  const bb = screen.geometry.boundingBox, CHECK = G[theme()].check
+  const fly = $('#fly')
+  // Hvor fluebenet sidder paa telefonen, og hvor den groenne skive er i klippets foerste billede (maalt i billedet)
+  const DISC = { mobil: {x: 0.5889, y: 0.5344, w: 0.7844}, pc: {x: 0.6987, y: 0.3806, w: 0.3762} }
+  function flyFrom() {
+    const keep = { ...s }
+    s.phase = 2; s.exit = 0; place(); scene.updateMatrixWorld(true); camera.updateMatrixWorld(true)
+    const at = (u, v) => { const p = screen.localToWorld(new THREE.Vector3(lerp(bb.min.x, bb.max.x, u), lerp(bb.max.y, bb.min.y, v), bb.max.z)).project(camera); return [(p.x + 1) / 2 * vw, (1 - p.y) / 2 * vh] }
+    const [x, y] = at(CHECK.x, CHECK.y), [x1] = at(CHECK.x - CHECK.w / 2, CHECK.y), [x2] = at(CHECK.x + CHECK.w / 2, CHECK.y)
+    Object.assign(s, keep); place()
+    return { x: x - 36, y: y - 36, scale: (x2 - x1) / 72 }
+  }
+  function flyTo() {
+    const d = DISC[size()], ar = size() === 'pc' ? 16 / 9 : 0.5
+    const w = Math.max(vw, vh * ar), h = w / ar
+    return { x: (vw - w) / 2 + d.x * w - 36, y: (vh - h) / 2 + d.y * h - 36, scale: d.w * w / 72 }
+  }
+
+  ScrollTrigger.config({ ignoreMobileResize: true })
+  layout()
+  await setTheme()
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.35, invalidateOnRefresh: true },
+    onUpdate: () => {
+      const p = tl.progress()
+      setGoal(p < 0.24 ? 0 : 1)
+      drive(p)
+      dirty = true
+    },
+  })
+  // Telefonen staar stille, mens der trykkes paa skaermen, og bevaeger sig mellem scenerne
+  const cap = (id, from, to) => {
+    tl.fromTo(id, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.05, ease: 'power2.out' }, from)
+    if (to) tl.to(id, { autoAlpha: 0, y: -24, duration: 0.035, ease: 'power2.in' }, to)
+  }
+  tl.to('.intro', { autoAlpha: 0, y: () => -vh * 0.22, duration: 0.14, ease: 'power1.in' }, 0)
+    .to(s, { phase: 1, duration: 0.24, ease: 'power2.inOut' }, 0.01)
+    .to(s, { phase: 2, duration: 0.2, ease: 'power2.inOut' }, 0.26)
+    .to({}, { duration: 0.01 }, 0.99)
+  tl.fromTo('#c1', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.07, ease: 'power2.out' }, 0.38)
+
+  // Skiftet fra telefon til stang koerer paa tid, saa det er lige glat uanset hvordan man scroller
+  let go
+  function buildGo() {
+    const at = go?.progress() ?? 0
+    go?.kill()
+    const a = flyFrom(), b = flyTo(), move = { duration: 0.75, ease: 'power3.inOut' }
+    go = gsap.timeline({ paused: true, onUpdate: () => { dirty = true } })
+      .set(fly, { visibility: 'visible', opacity: 1 }, 0.001)
+      .fromTo(fly, { ...a }, { ...a, scale: a.scale * 0.88, duration: 0.1, ease: 'power2.out' }, 0.001)
+      .to(fly, { ...b, ...move }, 0.12)
+      .fromTo('#fly rect', { attr: { rx: 18 } }, { attr: { rx: 36 }, duration: 0.45, ease: 'power2.inOut' }, 0.2)
+      .fromTo('#fly path', { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.32)
+      .fromTo('#c1', { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.05)
+      .fromTo(s, { exit: 0 }, { exit: 1, duration: 0.6, ease: 'power2.in' }, 0.08)
+      .fromTo('.night', { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power1.inOut' }, 0.15)
+      .fromTo('.film', { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out' }, 0.5)
+      .to(fly, { opacity: 0, duration: 0.2 }, 0.72)
+      .call(() => { if (!go.reversed()) film.play().catch(() => { film.style.display = 'none' }) }, null, 0.88)
+      .fromTo('.ask', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.7)
+      .fromTo('.ask h2', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.72)
+      .fromTo('.ask p', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.82)
+      .fromTo('.tip', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 1)
+      .fromTo('.was', { opacity: 1, y: 0 }, { opacity: 0, y: -14, duration: 0.2, ease: 'power2.in' }, 2)
+      .fromTo('.now', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, 2.18)
+    if (at) go.progress(at)
+  }
+  buildGo()
+  // Starter foerst, naar begge saet er krydset af, medmindre man allerede er paa vej videre
+  function drive(p) {
+    if (!go) return
+    const ticked = video.currentTime >= cues[1] - 0.12
+    if ((p > 0.62 && ticked) || p > 0.94) { if (go.reversed() || go.progress() === 0) { if (go.progress() === 0) film.currentTime = 0; go.timeScale(1).play() } }
+    else if (p < 0.5 && go.progress() > 0 && !go.reversed()) go.timeScale(2.2).reverse()
+  }
+  setInterval(() => { if (visible) drive(tl.progress()) }, 120)
+  sceneBusy = () => { const p = tl.progress(); return visible && p > 0.24 && p < 0.995 && (p <= 0.62 ? video.currentTime < cues[1] - 0.12 : go.progress() < 1) }
+
+  new ResizeObserver(() => { layout(); buildGo(); ScrollTrigger.refresh() }).observe(stick)
+  document.fonts.ready.then(() => { layout(); buildGo() })
+  dark.addEventListener('change', setTheme)
+
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; 
+    if (!visible) video.pause()
+    // Kommer man tilbage til telefonen efter at have scrollet hurtigt forbi, skal den staa paa det rigtige sted
+    else if (goal !== cues[0] && video.paused && video.currentTime < goal - 0.05) video.currentTime = goal
+  }).observe(stick)
+
+  // --- Tegn kun naar noget har aendret sig; maal billedtiden mens der tegnes
+  const times = []
+  let last = 0, wasDrawing = false, frames = 0
+  function report() {
+    if (times.length < 60) return
+    const a = [...times].sort((x, y) => x - y)
+    const fps = Math.round(1000 / (a.reduce((x, y) => x + y, 0) / a.length))
+    const slow = Math.round(a.filter(x => x > a[a.length >> 1] * 1.6).length / a.length * 100)
+    window.__fps = { fps, slow, n: a.length }
+  }
+  renderer.setAnimationLoop(now => {
+    if (!visible) { wasDrawing = false; return }
+    if (!video.paused) {
+      if (video.currentTime >= goal) video.pause()
+      else useVideo()
+      dirty = true
+    }
+    if (!dirty) { wasDrawing = false; return }
+    if (wasDrawing && now - last < 250) { times.push(now - last); if (times.length > 1200) times.shift(); if (++frames % 60 === 0) report() }
+    last = now; wasDrawing = true; dirty = false
+    place()
+    renderer.render(scene, camera)
+    if (!ready) { ready = true; canvas.classList.add('on'); root.classList.add('live'); video.src = videoSrc(shown); video.load(); if (net?.downlink < 3) setTimeout(loadFilm, 2500); else loadFilm() }
+  })
+}
+
+// --- Sprogmenu og pris i den valuta, butikken viser
+addEventListener('click', e => { const m = $('.lang'); if (m.open && !m.contains(e.target)) m.open = false })
+addEventListener('keydown', e => { if (e.key === 'Escape') $('.lang').open = false })
+document.querySelectorAll('[data-lang]').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('gainfully_lang', a.dataset.lang) } catch { /* privat vindue */ } }))
+// --- Optaelling uden cookies: kun "en person gjorde X i dag", aldrig hvem
+if (G.count && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+  const seen = new Set()
+  const count = event => {
+    if (seen.has(event)) return
+    seen.add(event)
+    fetch(G.count.url, { method: 'POST', keepalive: true, headers: { apikey: G.count.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_event: event, p_lang: root.lang }) }).catch(() => {})
+  }
+  count('besoeg')
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); count('bund') } }, { threshold: 0.3 }).observe($('.end'))
+  document.querySelectorAll('a[href*="apps.apple.com"],a[href*="play.google.com"]').forEach(a => a.addEventListener('click', () => count(a.href.includes('apple') ? 'iphone' : 'android')))
+}
